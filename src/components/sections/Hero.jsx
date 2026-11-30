@@ -156,7 +156,11 @@ function HoodiesBanner() {
   );
 }
 
-// Top of the home page: three banners that take turns every 5 seconds.
+// Top of the home page: three banners that take turns every 5 seconds, once
+// the visitor has first scrolled, tapped, clicked or pressed a key. Until
+// then the first banner stays, so the browser's measure of how fast the page
+// loaded (Largest Contentful Paint, which stops at the first such action)
+// is about the first banner, not a later one that appears seconds after.
 //   1. real models cut out and layered from back to front
 //   2. Christmas (1 November to 26 December), else graphic tees
 //   3. hoodies and sweatshirts
@@ -182,7 +186,22 @@ function Hero({ festive = false }) {
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const [hovered, setHovered] = useState(false);
   const [restReady, setRestReady] = useState(false);
+  const [engaged, setEngaged] = useState(false);
   const touchStart = useRef(null);
+
+  // The first scroll, tap, click or key press anywhere on the page starts the
+  // turns (see above). Mouse movement alone does not count.
+  useEffect(() => {
+    const events = ["scroll", "wheel", "pointerdown", "touchstart", "keydown"];
+    const engage = () => {
+      setEngaged(true);
+      events.forEach((name) => window.removeEventListener(name, engage));
+    };
+    events.forEach((name) =>
+      window.addEventListener(name, engage, { passive: true, once: true })
+    );
+    return () => events.forEach((name) => window.removeEventListener(name, engage));
+  }, []);
 
   // The other banners are put on the page once it has loaded and the browser
   // has a quiet moment, so they never compete with the first screen.
@@ -206,10 +225,10 @@ function Hero({ festive = false }) {
   }, []);
 
   useEffect(() => {
-    if (!playing || hovered || !restReady || total < 2) return undefined;
+    if (!playing || hovered || !restReady || !engaged || total < 2) return undefined;
     const id = window.setTimeout(() => setCurrent((index) => (index + 1) % total), SLIDE_MS);
     return () => window.clearTimeout(id);
-  }, [playing, hovered, restReady, current, total]);
+  }, [playing, hovered, restReady, engaged, current, total]);
 
   const goTo = useCallback(
     (index) => {

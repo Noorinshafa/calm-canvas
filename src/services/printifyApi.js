@@ -28,8 +28,9 @@ export async function getProducts() {
 // arrives in a fraction of a second, unlike getProducts() above, which asks
 // the server to fetch from Printify (up to about 10 seconds when nothing is
 // cached). It can be a little out of date (it is only as new as the last
-// deploy), so the live list is always fetched too and replaces it.
-// Returns null if the file is missing or unusable (for example while
+// deploy), so it is checked against the live list (see isSnapshotCurrent).
+// Returns { products, text } (text: the file exactly as downloaded, used for
+// that check), or null if the file is missing or unusable (for example while
 // developing on your own computer).
 export async function getCatalogSnapshot() {
   try {
@@ -37,11 +38,44 @@ export async function getCatalogSnapshot() {
 
     if (!response.ok) return null;
 
-    const data = await response.json();
+    const text = await response.text();
+    const data = JSON.parse(text);
 
-    return Array.isArray(data) && data.length > 0 ? data : null;
+    return Array.isArray(data) && data.length > 0 ? { products: data, text } : null;
   } catch {
     return null;
+  }
+}
+
+// True when the live list is exactly the snapshot the visitor already has.
+// Asks the server for a short fingerprint of the live list (api/printify.js,
+// ?version=1) instead of downloading the whole list again, and compares it
+// with the same fingerprint (SHA-256) of the snapshot's text. Resolves to
+// false whenever it cannot tell (old browser, network error), so the caller
+// then simply downloads the full live list as before.
+export async function isSnapshotCurrent(snapshotText) {
+  try {
+    if (!globalThis.crypto?.subtle || typeof TextEncoder === "undefined") return false;
+
+    const response = await fetch("/api/printify?version=1");
+
+    if (!response.ok) return false;
+
+    const { version } = await response.json();
+
+    if (typeof version !== "string" || !version) return false;
+
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(snapshotText)
+    );
+    const local = Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0")
+    ).join("");
+
+    return local === version;
+  } catch {
+    return false;
   }
 }
 

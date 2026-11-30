@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
-import { getProducts, getCatalogSnapshot } from "../services/printifyApi";
+import { getProducts, getCatalogSnapshot, isSnapshotCurrent } from "../services/printifyApi";
 
 // Every page that needs the catalog (homepage best-sellers, every collection
 // page, navbar search, a product page's "related products") used to fetch
@@ -13,13 +13,13 @@ import { getProducts, getCatalogSnapshot } from "../services/printifyApi";
 //      so product lists can appear almost at once; and
 //   2. the live list from the server, which can take several seconds when
 //      Printify has to be asked, but is always up to date.
-// The snapshot is shown first. The live list is asked for once the snapshot
-// is on screen and the browser has a quiet moment, so it does not compete
-// with the page's own first loading (or straight away when there is no
-// snapshot). It replaces the snapshot only if something actually changed
-// (a new product, a new price): most of the time the two are identical, and
-// redrawing every product list on the page for nothing would only cost the
-// visitor's phone time.
+// The snapshot is shown first. Once it is on screen and the browser has a
+// quiet moment, the server is asked whether the live list is still exactly
+// the same (a fingerprint of a few dozen bytes, see isSnapshotCurrent).
+// Most of the time it is, and nothing more is downloaded. Only when
+// something actually changed (a new product, a new price), or when the
+// check cannot be made, is the full live list downloaded, and it replaces
+// the snapshot (straight away when there is no snapshot at all).
 const ProductsContext = createContext(null);
 
 // Never wait longer than this for the snapshot before asking for the live
@@ -74,8 +74,8 @@ export function ProductsProvider({ children }) {
 
     const snapshotPromise = getCatalogSnapshot().then((snapshot) => {
       if (snapshot && !liveLoaded.current) {
-        shown = snapshot;
-        setProducts(snapshot);
+        shown = snapshot.products;
+        setProducts(snapshot.products);
         setLoading(false);
       }
 
@@ -90,6 +90,12 @@ export function ProductsProvider({ children }) {
 
     if (snapshot) {
       await whenIdle();
+
+      if (shown && (await isSnapshotCurrent(snapshot.text))) {
+        liveLoaded.current = true;
+        setLoading(false);
+        return;
+      }
     }
 
     try {
