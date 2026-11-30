@@ -149,8 +149,8 @@
     height:100%;
 }
 
-.hb-model--grey{ left:-2%; height:74%; z-index:1; }
-.hb-model--couple{ left:12%; height:84%; z-index:2; }
+.hb-model--grey{ left:0; height:74%; z-index:1; }
+.hb-model--man{ left:24%; height:86%; z-index:2; }
 .hb-model--black{ left:47%; height:98%; z-index:4; }
 .hb-model--white{ left:76%; height:88%; z-index:3; }
 
@@ -362,7 +362,7 @@
     }
 
     .hb-model--grey{ display:none; }
-    .hb-model--couple{ left:-4%; height:82%; }
+    .hb-model--man{ left:4%; height:84%; }
     .hb-model--black{ left:36%; height:97%; }
     .hb-model--white{ left:70%; height:86%; }
 

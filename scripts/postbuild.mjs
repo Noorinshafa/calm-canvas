@@ -399,11 +399,10 @@ async function prerender() {
   // The home page's first banner is only found by the browser once the app has
   // started. Tell it about its largest picture in the home page's HTML
   // instead, so it downloads at the same time as the app's code, at top
-  // priority (cut-outs in src/components/sections/Hero.jsx). On computers the
-  // largest is the couple (900px-tall copy); on phones and tablets the models
-  // sit in a smaller band and the tallest is the model in black (480px copy).
-  // The 1023px limit must match the <source media> in Hero.jsx so nobody
-  // downloads a copy they will not use.
+  // priority: the model in black, the largest of the cut-outs in
+  // src/components/sections/Hero.jsx. Phones and tablets get the 480px-tall
+  // copy, computers the 900px one; the 1023px limit must match the
+  // <source media> in Hero.jsx so nobody downloads a copy they will not use.
   //
   // The three fonts used in the first screen are fetched early too: Anton
   // (banner headings, src/styles/hero.css), Cormorant Garamond 600 (the shop
@@ -417,7 +416,7 @@ async function prerender() {
     const find = (prefix, ext = "webp") =>
       assetFiles.find((name) => new RegExp(`^${prefix}-[\\w-]+\\.${ext}$`).test(name));
     const small = find("model-black-480");
-    const large = find("model-couple-900");
+    const large = find("model-black-900");
 
     if (small && large) {
       homePreloadLinks.push(

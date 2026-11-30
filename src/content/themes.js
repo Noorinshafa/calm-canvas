@@ -16,6 +16,13 @@
 // To add a theme: add an entry below, then add its path to vercel.json (one
 // more "rewrites" block, copy the cat-lover-gifts one) and a <Route> in
 // src/App.jsx. The sitemap and the build script pick it up automatically.
+//
+// A theme can list whole collections instead of words (`collections`, keys
+// from COLLECTIONS in src/config/site.js): the Gifts page shows every mug,
+// phone case and tote bag, using the same rules as those collection pages.
+
+import { COLLECTIONS } from "../config/site.js";
+import { isInCategory } from "../utils/matchesCategory.js";
 
 const SIZING_AND_ORDERING = {
   heading: "Sizing and ordering",
@@ -362,6 +369,58 @@ export const THEME_PAGES = [
       },
     ],
   },
+
+  {
+    key: "gifts",
+    path: "/gifts",
+    nav: "Gifts",
+    eyebrow: "MUGS, PHONE CASES & TOTES",
+    title: "Gifts: Mugs, Phone Cases & Tote Bags with Original Art",
+    h1: "Gifts: Mugs, Phone Cases & Tote Bags",
+    tagline:
+      "Ceramic mugs, phone cases and tote bags with original ShopCalmCanvas artwork, printed to order for the person you're giving them to.",
+    description:
+      "Gifts with original art: ceramic mugs, phone cases and tote bags, printed to order. Easy gift ideas for coffee lovers, art lovers and everyday carry.",
+    // Every product in these collections (src/config/site.js).
+    collections: ["mugs", "phonecases", "totebags"],
+    words: [],
+    intro: [
+      "This page brings together the shop's mugs, phone cases and tote bags in one place. They are the easiest gifts to choose: there is no clothing size to guess, and each one carries original ShopCalmCanvas artwork, from watercolor florals and butterflies to cats, dogs and seasonal designs.",
+      "Every item is printed after you order it. Open any design to see its photos, the options available (mug size, phone model or bag size) and its price before you order.",
+    ],
+    sections: [
+      {
+        heading: "Choosing between a mug, a phone case and a tote",
+        paragraphs: [
+          "A mug suits anyone with a daily coffee or tea habit. A phone case is made for the phone model you choose on the product page, so check which phone the person has before you order. A tote bag is a practical everyday gift for errands, the library or the market.",
+        ],
+        links: [
+          { to: "/mugs", text: "Browse all mugs" },
+          { to: "/phonecases", text: "Browse all phone cases" },
+          { to: "/totebags", text: "Browse tote and weekender bags" },
+        ],
+      },
+      {
+        heading: "Ordering a gift",
+        paragraphs: [
+          "Each item is printed to order, so allow about 2-7 business days to print plus delivery, and order early if the gift has a date. Because every item is custom printed, we can't accept returns for a change of mind. If something arrives damaged, defective or incorrect, contact us within 14 days and we will replace or refund it.",
+        ],
+        links: [{ to: "/shipping-returns", text: "Shipping, returns & refunds" }],
+      },
+      {
+        heading: "More gift ideas",
+        paragraphs: [
+          "Looking for something seasonal or for a pet lover? See the Christmas gifts page, or browse designs for cat lovers, dog lovers and flower lovers.",
+        ],
+        links: [
+          { to: "/christmas-gifts", text: "Christmas gifts" },
+          { to: "/cat-lover-gifts", text: "Cat lover gifts" },
+          { to: "/dog-lover-gifts", text: "Dog lover gifts" },
+          { to: "/floral-gifts", text: "Floral gifts" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function getTheme(key) {
@@ -380,6 +439,19 @@ function hasWholeWord(text, word) {
 }
 
 export function productInTheme(product, theme) {
+  if (theme.collections) {
+    return COLLECTIONS.some(
+      (collection) =>
+        theme.collections.includes(collection.key) &&
+        isInCategory(
+          product,
+          collection.match.keywords,
+          collection.match.ids,
+          collection.match.exclude
+        )
+    );
+  }
+
   const name = productName(product);
 
   if ((theme.excludeWords || []).some((word) => hasWholeWord(name, word))) {
@@ -393,6 +465,7 @@ export function productInTheme(product, theme) {
 // featured, 1 = everything else. The sort is stable, so within each group the
 // products stay in catalog order.
 function featuredRank(product, theme) {
+  if (!theme.featuredWords) return 1;
   const name = productName(product);
   return (theme.featuredWords || []).some((word) => hasWholeWord(name, word))
     ? 0

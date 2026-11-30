@@ -15,7 +15,23 @@
 // Only addresses from images-api.printify.com/mockup/ can be resized by the
 // site (see src/utils/imageUrl.js).
 
-// "Shop by category": one large photo per collection.
+// The Gifts tile in "Shop by category" (src/components/sections/
+// HomeCollections.jsx): a mug's own lifestyle photo, linking to /gifts (mugs,
+// phone cases and tote bags). If the mug is ever removed from the shop,
+// another mug's photo takes its place.
+export const GIFTS_TILE = {
+  key: "gifts",
+  label: "Gifts",
+  path: "/gifts",
+  collection: "mugs",
+  slug: "pastel-butterflies-mug",
+  kind: "model",
+  src: "https://images-api.printify.com/mockup/6a95deeef9f093a7d4025e3f/33719/10393/pastel-butterflies-mug-colorful-butterfly-ceramic-coffee-cup.jpg?camera_label=context-1",
+  alt: "Pastel butterflies mug filled with coffee on a table with candles and pine cones",
+};
+
+// The category photos in the menu's Shop panel (src/components/layout/
+// Navbar.jsx): one large photo per collection.
 // kind "model": a real model wearing the product (fills the tile).
 // kind "front": the product on its own (shown whole, centred).
 export const CATEGORY_TILES = [

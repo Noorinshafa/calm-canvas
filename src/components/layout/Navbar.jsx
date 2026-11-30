@@ -33,6 +33,7 @@ const CATEGORIES = [
 ];
 
 const GIFT_COLLECTIONS = [
+  { to: "/gifts", label: "Mugs, Cases & Totes" },
   { to: "/christmas-gifts", label: "Christmas Gifts" },
   { to: "/thanksgiving-gifts", label: "Thanksgiving Gifts" },
   { to: "/cat-lover-gifts", label: "Cat Lover Gifts" },

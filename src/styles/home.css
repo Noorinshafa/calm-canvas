@@ -111,7 +111,6 @@
 }
 
 .home-head-link:focus-visible,
-.home-tile:focus-visible,
 .home-community-links a:focus-visible,
 .home-band-media:focus-visible{
     outline:2px solid var(--c-forest);
@@ -184,83 +183,136 @@
 
 /*-------------------- shop by category --------------------*/
 
-.home-tiles{
+/* Four photo tiles. Computers and tablets: a tall tile on each side and two
+   wide ones stacked in the middle; the wide tiles set the row height, the
+   tall ones fill both rows. Phones: two by two. */
+.home-mosaic{
     list-style:none;
     margin:0;
     padding:0;
     display:grid;
     grid-template-columns:repeat(3, minmax(0, 1fr));
-    gap:clamp(12px, 1.6vw, 24px);
+    gap:clamp(12px, 1.4vw, 20px);
 }
 
-.home-tile{
+.home-mosaic-item--hoodies{ grid-column:1; grid-row:1 / span 2; }
+.home-mosaic-item--sweatshirts{ grid-column:2; grid-row:1; }
+.home-mosaic-item--tshirts{ grid-column:2; grid-row:2; }
+.home-mosaic-item--gifts{ grid-column:3; grid-row:1 / span 2; }
+
+.home-mosaic-tile{
+    position:relative;
     display:block;
-    color:var(--c-charcoal);
+    height:100%;
+    overflow:hidden;
+    background:var(--c-grey);
+    color:var(--c-white);
     text-decoration:none;
 }
 
-.home-tile-media{
-    position:relative;
-    display:block;
-    aspect-ratio:4 / 5;
-    overflow:hidden;
+.home-mosaic-item--sweatshirts .home-mosaic-tile,
+.home-mosaic-item--tshirts .home-mosaic-tile{
+    aspect-ratio:8 / 5;
 }
 
-.home-tile-img{
+.home-mosaic-img{
     position:absolute;
     inset:0;
     width:100%;
     height:100%;
     object-fit:cover;
-    object-position:50% 30%;
+    object-position:50% 20%;
+    transition:transform .8s var(--ease);
 }
 
-/* A product on its own (mug, phone case) is shown whole, with room around it. */
-.home-tile-media--front .home-tile-img{
-    inset:8%;
-    width:84%;
-    height:84%;
-    object-fit:contain;
-    object-position:50% 50%;
+/* In the wide T-Shirts tile, show the tee as well as the face. */
+.home-mosaic-item--tshirts .home-mosaic-img{
+    object-position:50% 42%;
 }
 
-.home-tile-label{
+/* The mug sits right of centre in its photo. */
+.home-mosaic-item--gifts .home-mosaic-img{
+    object-position:68% 50%;
+}
+
+/* Darkens the bottom of the photo so the white text is always readable. */
+.home-mosaic-tile::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,.5) 0%, rgba(0,0,0,.18) 32%, rgba(0,0,0,0) 55%);
+    pointer-events:none;
+}
+
+.home-mosaic-text{
+    position:absolute;
+    left:clamp(18px, 2.4vw, 36px);
+    right:clamp(18px, 2.4vw, 36px);
+    bottom:clamp(18px, 2.4vw, 34px);
+    z-index:1;
     display:flex;
-    align-items:baseline;
-    justify-content:space-between;
+    flex-direction:column;
+    align-items:flex-start;
     gap:12px;
-    padding:14px 2px 0;
 }
 
-.home-tile-name{
-    font-family:var(--f-serif);
-    font-size:clamp(1.35rem, 2vw, 1.7rem);
-    font-weight:500;
-    line-height:1.1;
-}
-
-.home-tile-cta{
+.home-mosaic-name{
     font-family:var(--f-sans);
-    font-size:.85rem;
+    font-size:clamp(1.05rem, 1.7vw, 1.6rem);
+    font-weight:700;
+    line-height:1.1;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+}
+
+.home-mosaic-cta{
+    padding-bottom:3px;
+    border-bottom:1px solid currentColor;
+    font-family:var(--f-sans);
+    font-size:.8rem;
     font-weight:600;
-    text-decoration:underline;
-    text-underline-offset:5px;
-    text-decoration-thickness:1px;
-    white-space:nowrap;
+    letter-spacing:.12em;
+    text-transform:uppercase;
 }
 
-.home-tile:hover .home-tile-cta{
-    text-decoration-thickness:2px;
+.home-mosaic-tile:hover .home-mosaic-img{
+    transform:scale(1.04);
 }
 
-@media (max-width:1023px){
-    .home-tiles{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.home-mosaic-tile:hover .home-mosaic-cta{
+    border-bottom-width:2px;
 }
 
-@media (max-width:520px){
-    .home-tile-label{ padding-top:10px; }
-    .home-tile-name{ font-size:1.2rem; }
-    .home-tile-cta{ display:none; }
+.home-mosaic-tile:focus-visible{
+    outline:2px solid var(--c-forest);
+    outline-offset:4px;
+}
+
+@media (max-width:767px){
+    .home-mosaic{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+
+    .home-mosaic-item--hoodies,
+    .home-mosaic-item--sweatshirts,
+    .home-mosaic-item--tshirts,
+    .home-mosaic-item--gifts{
+        grid-column:auto;
+        grid-row:auto;
+    }
+
+    .home-mosaic-item .home-mosaic-tile,
+    .home-mosaic-item--sweatshirts .home-mosaic-tile,
+    .home-mosaic-item--tshirts .home-mosaic-tile{
+        aspect-ratio:3 / 4;
+    }
+
+    .home-mosaic-text{ gap:8px; }
+    .home-mosaic-name{ font-size:.95rem; letter-spacing:.14em; }
+    .home-mosaic-cta{ font-size:.68rem; }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .home-mosaic-img{ transition:none; }
+    .home-mosaic-tile:hover .home-mosaic-img{ transform:none; }
 }
 
 /*-------------------- product grids --------------------*/

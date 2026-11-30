@@ -212,6 +212,11 @@ function App() {
           element={<ThemeView themeKey="thanksgiving" />}
         />
 
+        <Route
+          path="/gifts"
+          element={<ThemeView themeKey="gifts" />}
+        />
+
 
         {/* ================= PRODUCT ================= */}
 

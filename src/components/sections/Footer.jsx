@@ -32,6 +32,7 @@ const COLUMNS = [
     id: "gifts",
     title: "Gift collections",
     links: [
+      { to: "/gifts", label: "Mugs, Cases & Totes" },
       { to: "/cat-lover-gifts", label: "Cat Lover Gifts" },
       { to: "/dog-lover-gifts", label: "Dog Lover Gifts" },
       { to: "/floral-gifts", label: "Floral Gifts" },

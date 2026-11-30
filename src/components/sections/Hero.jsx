@@ -7,8 +7,8 @@ import "../../styles/hero.css";
 // get the 480px-tall copy, computers the 900px one.
 import modelBlack480 from "../../assets/home/hero/model-black-480.webp";
 import modelBlack900 from "../../assets/home/hero/model-black-900.webp";
-import modelCouple480 from "../../assets/home/hero/model-couple-480.webp";
-import modelCouple900 from "../../assets/home/hero/model-couple-900.webp";
+import modelMan480 from "../../assets/home/hero/model-man-480.webp";
+import modelMan900 from "../../assets/home/hero/model-man-900.webp";
 import modelWhite480 from "../../assets/home/hero/model-white-480.webp";
 import modelWhite900 from "../../assets/home/hero/model-white-900.webp";
 import modelGrey480 from "../../assets/home/hero/model-grey-480.webp";
@@ -27,7 +27,7 @@ const SLIDE_MS = 5000;
 
 const MODELS = [
   { key: "grey", small: modelGrey480, large: modelGrey900 },
-  { key: "couple", small: modelCouple480, large: modelCouple900 },
+  { key: "man", small: modelMan480, large: modelMan900 },
   { key: "black", small: modelBlack480, large: modelBlack900 },
   { key: "white", small: modelWhite480, large: modelWhite900 },
 ];
@@ -70,7 +70,7 @@ function ModelsBanner() {
               src={model.large}
               alt=""
               loading={model.key === "grey" ? "lazy" : "eager"}
-              fetchPriority={model.key === "couple" || model.key === "black" ? "high" : undefined}
+              fetchPriority={model.key === "black" ? "high" : undefined}
               decoding="async"
             />
           </picture>

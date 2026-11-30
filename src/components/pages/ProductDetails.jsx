@@ -4,6 +4,8 @@ import { useCart } from "../../context/CartContext";
 import useProducts from "../../hooks/useProducts";
 import { getProduct } from "../../services/printifyApi";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
+import { splitDescription } from "../../utils/productDescription.js";
+import { getSizeGuide } from "../../content/sizeGuides.js";
 import useSEO, { toPlainText } from "../../hooks/useSEO";
 import {
   breadcrumbJsonLd,
@@ -39,6 +41,7 @@ import "../../styles/seo-extras.css";
 import ProductCard from "../ui/ProductCard";
 import OptimizedImage from "../ui/OptimizedImage";
 import ShippingEstimate from "../ui/ShippingEstimate";
+import ProductAccordions from "../ui/ProductAccordions";
 import { ProductPageSkeleton } from "../ui/Skeletons";
 import Breadcrumbs from "../common/Breadcrumbs";
 
@@ -350,6 +353,15 @@ function ProductDetails() {
     () => sanitizeHtml(product?.description || ""),
     [product?.description]
   );
+
+  // The description's story (shown under "Product description") and the
+  // maker's details (fabric, features, care) shown in their own section.
+  const descriptionParts = useMemo(
+    () => splitDescription(safeDescription),
+    [safeDescription]
+  );
+
+  const sizeGuide = getSizeGuide(product?.blueprint_id);
 
   const plainDescription = useMemo(
     () => toPlainText(product?.description || ""),
@@ -1021,13 +1033,6 @@ function ProductDetails() {
     {tag && <span className="sale-tag sale-tag--inline">{tag.label}</span>}
   </p>
 
-  <div
-    className="product-description"
-    dangerouslySetInnerHTML={{
-      __html: safeDescription,
-    }}
-  />
-
   {!hasVariants ? (
 
     <p className="out-of-stock-notice">
@@ -1132,6 +1137,12 @@ function ProductDetails() {
   </li>
 </ul>
 
+<ProductAccordions
+  storyHtml={descriptionParts.storyHtml}
+  details={descriptionParts.details}
+  sizeGuide={sizeGuide}
+/>
+
 </div>
 
 )}
@@ -1153,33 +1164,6 @@ function ProductDetails() {
 </section>
 
 )}
-
-<section className="product-extra">
-
-  <h2>Shipping &amp; returns at a glance</h2>
-
-  <ul>
-    <li>
-      Made to order: each item is printed after you order it, so please
-      allow around 2–7 business days to print and prepare, plus delivery.
-    </li>
-    <li>
-      Damaged, defective or incorrect items are replaced with a free
-      reprint or fully refunded when you contact us within 14 days of
-      delivery.
-    </li>
-    <li>
-      Because every item is custom printed, we can't accept returns for the
-      wrong size or a change of mind, so check the size options above.
-    </li>
-    <li>
-      Secure checkout through Safepay. Read the full{" "}
-      <Link to="/shipping-returns">Shipping, Returns &amp; Refunds</Link>{" "}
-      policy.
-    </li>
-  </ul>
-
-</section>
 
 {faq.length > 0 && (
 

@@ -95,6 +95,10 @@
       "destination": "/app.html"
     },
     {
+      "source": "/gifts",
+      "destination": "/app.html"
+    },
+    {
       "source": "/dog-lover-gifts",
       "destination": "/app.html"
     },
