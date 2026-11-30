@@ -8,8 +8,10 @@ import "../../styles/shipping.css";
 
 // "How much is shipping to me?" on a product page. Nothing is requested until
 // the shopper picks a country, and the price comes straight from Printify for
-// the exact size/colour and quantity chosen above it.
-function ShippingEstimate({ productId, variantId, quantity }) {
+// the exact size/colour and quantity chosen above it. `inSection`: shown
+// inside the product page's "Shipping cost" section (ProductAccordions.jsx),
+// which already has a title and its own lines, so no box or heading here.
+function ShippingEstimate({ productId, variantId, quantity, inSection = false }) {
   const [country, setCountry] = useState(getSavedCountry);
 
   const quote = useShippingQuote(
@@ -23,8 +25,8 @@ function ShippingEstimate({ productId, variantId, quantity }) {
   }
 
   return (
-    <div className="ship-estimate">
-      <h4>Shipping estimate</h4>
+    <div className={`ship-estimate${inSection ? " ship-estimate--plain" : ""}`}>
+      {!inSection && <h4>Shipping estimate</h4>}
 
       <label htmlFor="ship-estimate-country" className="sr-only">
         Country to ship to

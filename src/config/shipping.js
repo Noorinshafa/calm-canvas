@@ -9,15 +9,19 @@
 // live here.
 //
 // `methodId` is the `shipping_method` number Printify expects when the order
-// is created (1 = standard, 2 = priority).
+// is created (1 = standard).
+//
+// Only Standard is offered. Priority (methodId 2) was removed on 30 November
+// 2026 at the owner's request because its rates were too high; to bring it
+// back, add { key: "priority", methodId: 2, label: "Priority" } here and its
+// delivery estimate below. The server only accepts options listed here, so a
+// checkout can never be created with a method that is not offered.
 //
 // Printify also has Economy (US only) and Printify Express (a few T-shirts,
 // US only). They are left out on purpose: Printify submits those through
-// different order settings, and they save or cost very little. They can be
-// added later.
+// different order settings, and they save or cost very little.
 export const SHIPPING_METHODS = [
   { key: "standard", methodId: 1, label: "Standard" },
-  { key: "priority", methodId: 2, label: "Priority" },
 ];
 
 export const PRINT_TIME_TEXT = "2–7 business days";
@@ -27,12 +31,6 @@ export const PRINT_TIME_TEXT = "2–7 business days";
 // depend on the supplier and carrier, so they are shown as estimates.
 export function deliveryEstimate(key, countryCode) {
   const domestic = countryCode === "US";
-
-  if (key === "priority") {
-    return domestic
-      ? "About 2–3 business days after printing"
-      : "About 3–5 business days after printing";
-  }
 
   return domestic
     ? "About 2–5 business days after printing"

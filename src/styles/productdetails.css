@@ -1210,6 +1210,11 @@
     border-bottom:1px solid rgba(17,17,17,.18);
 }
 
+/* "Shipping cost" on its own, under the Add to Cart button. */
+.pd-ship{
+    margin-top:22px;
+}
+
 .pd-acc-summary{
     display:flex;
     align-items:center;

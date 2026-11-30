@@ -306,10 +306,10 @@ export const SHIPPING_SECTIONS = [
     ],
   },
   {
-    heading: "Shipping Costs & Delivery Options",
+    heading: "Shipping Costs & Delivery",
     paragraphs: [
       "Shipping is charged in addition to the price of your items. It is worked out at checkout from the items in your cart and the country you are sending them to, and you see the exact price before you pay. We charge what our production partner charges to ship your order, with no hidden fees.",
-      "Where available you can choose between Standard and Priority delivery. Priority costs more and is faster. As a guide, once your order has been printed, Standard delivery usually takes about 2–5 business days within the United States and about 10–30 business days to other countries, and Priority usually takes about 2–3 business days within the United States and about 3–5 business days to other countries. These are estimates from our production partner. Carriers, customs and local holidays can cause delays.",
+      "Orders are sent by Standard delivery. As a guide, once your order has been printed, it usually takes about 2–5 business days within the United States and about 10–30 business days to other countries. These are estimates from our production partner. Carriers, customs and local holidays can cause delays.",
       "We ship to the United States, the United Kingdom, Canada and Europe (the 27 EU countries plus Norway, Switzerland and Iceland). We are not able to accept orders for other countries. If a particular item can't be shipped to your country, checkout will tell you before you pay. Customs duties, import taxes or local fees may apply depending on your country. They are set by the destination country, are not included in our shipping price, and are the recipient's responsibility.",
     ],
   },
@@ -348,7 +348,7 @@ export const SHIPPING_FAQ = [
   },
   {
     q: "How much does shipping cost?",
-    a: "Shipping is added at checkout and depends on the items in your cart and your country. Choose your country on a product page or at checkout to see the exact price before you pay. You can usually pick Standard or the faster Priority option.",
+    a: "Shipping is added at checkout and depends on the items in your cart and your country. Choose your country on a product page or at checkout to see the exact price before you pay.",
   },
   {
     q: "How long does it take to receive my order?",

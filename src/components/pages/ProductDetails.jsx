@@ -41,7 +41,7 @@ import "../../styles/seo-extras.css";
 import ProductCard from "../ui/ProductCard";
 import OptimizedImage from "../ui/OptimizedImage";
 import ShippingEstimate from "../ui/ShippingEstimate";
-import ProductAccordions from "../ui/ProductAccordions";
+import ProductAccordions, { Section as AccordionSection } from "../ui/ProductAccordions";
 import { ProductPageSkeleton } from "../ui/Skeletons";
 import Breadcrumbs from "../common/Breadcrumbs";
 
@@ -1093,11 +1093,19 @@ function ProductDetails() {
 
 </div>
 
-<ShippingEstimate
-  productId={product.id}
-  variantId={activeVariant?.id}
-  quantity={quantity}
-/>
+{/* Shipping price for the shopper's country, right under the buttons so it
+    is not missed. Closed until tapped, to keep the column short. */}
+<div className="pd-acc-list pd-ship">
+  <AccordionSection title="Shipping cost">
+    <ShippingEstimate
+      productId={product.id}
+      variantId={activeVariant?.id}
+      quantity={quantity}
+      inSection
+    />
+  </AccordionSection>
+</div>
+
 
     </>
 

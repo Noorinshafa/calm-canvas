@@ -89,7 +89,9 @@ function SizeTable({ guide }) {
   );
 }
 
-function Section({ title, children }) {
+// One "+" section. Also used on its own by the product page for "Shipping
+// cost", which sits right under the Add to Cart button.
+export function Section({ title, children }) {
   return (
     <details className="pd-acc">
       <summary className="pd-acc-summary">
