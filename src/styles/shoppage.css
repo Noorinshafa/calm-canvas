@@ -334,6 +334,14 @@
     }
 }
 
+/* Phones: two filters side by side leave too little room, so "All (82)"
+   showed as "All (" and "All prices" as "All price". One per row instead. */
+@media (max-width:639px){
+    .shop-controls{
+        grid-template-columns:1fr;
+    }
+}
+
 @media (prefers-reduced-motion: reduce){
     .shop-top-btn{ transition:none; }
     .shop-top-btn:hover{ transform:none; }

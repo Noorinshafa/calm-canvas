@@ -157,8 +157,8 @@ function ProductAccordions({ storyHtml, details, sizeGuide }) {
             </li>
             <li>
               Because every item is custom printed, we can't accept returns for the
-              wrong size or a change of mind, so check the size guide before you
-              order.
+              wrong size or a change of mind, so please check your choice (size,
+              colour or phone model) before you order.
             </li>
           </ul>
           <p>

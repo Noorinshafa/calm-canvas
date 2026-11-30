@@ -154,6 +154,15 @@
 .hb-model--black{ left:47%; height:98%; z-index:4; }
 .hb-model--white{ left:76%; height:88%; z-index:3; }
 
+/* Small laptops: the models' band is narrow, and the model on the left would
+   reach the buttons, so she is left out and the others spread out. */
+@media (min-width:1024px) and (max-width:1199px){
+    .hb-model--grey{ display:none; }
+    .hb-model--man{ left:12%; }
+    .hb-model--black{ left:37%; }
+    .hb-model--white{ left:73%; }
+}
+
 .hb-floor{
     position:absolute;
     left:-5%;

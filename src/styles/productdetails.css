@@ -1378,7 +1378,9 @@
     left:0;
     z-index:1;
     padding-left:0;
-    background:var(--c-white);
+    /* Same as the page behind it (.product-details), so the column that
+       stays put while the table scrolls sideways doesn't show as a band. */
+    background:#FDFDFD;
     font-weight:600;
     text-align:left;
     color:var(--c-charcoal);
