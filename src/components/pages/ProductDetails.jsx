@@ -1103,6 +1103,12 @@ function ProductDetails() {
 
   )}
 
+<ProductAccordions
+  storyHtml={descriptionParts.storyHtml}
+  details={descriptionParts.details}
+  sizeGuide={sizeGuide}
+/>
+
 {/* What every order comes with, taken word for word from the shop's real
     policies (Shipping & Returns page, src/config/site.js). Nothing may be
     added here unless it is a real policy. */}
@@ -1136,12 +1142,6 @@ function ProductDetails() {
     </span>
   </li>
 </ul>
-
-<ProductAccordions
-  storyHtml={descriptionParts.storyHtml}
-  details={descriptionParts.details}
-  sizeGuide={sizeGuide}
-/>
 
 </div>
 
