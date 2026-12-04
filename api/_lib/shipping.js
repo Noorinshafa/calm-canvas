@@ -11,9 +11,24 @@
 // Response: whole numbers in cents, for example
 //           { standard: 475, priority: 900, ... } -- a method is missing or
 //           not a number when Printify can't offer it for this cart.
+//
+// FREE US SHIPPING (owner's offer, 4 Dec 2026, FREE_SHIPPING in
+// src/config/shipping.js): for US addresses the customer pays no shipping,
+// except for mugs. If the cart has mugs and other items, the customer pays
+// only what Printify charges to ship the mugs on their own. Printify still
+// bills the shop its normal shipping for the whole order; each option keeps
+// that amount as `printifyCents` (used only to check the order afterwards).
+// Whether an item is a mug is decided here from Printify's own product data
+// (its blueprint), never from anything the browser sends.
 import { countryCodeFor } from "../../src/config/countries.js";
-import { SHIPPING_METHODS } from "../../src/config/shipping.js";
-import { printifyHeaders, PRINTIFY_SHOP_ID } from "./printify-shared.js";
+import { FREE_SHIPPING, SHIPPING_METHODS } from "../../src/config/shipping.js";
+import { COLLECTIONS } from "../../src/config/site.js";
+import { isInCategory } from "../../src/utils/matchesCategory.js";
+import {
+  getBlueprintTitleMap,
+  printifyHeaders,
+  PRINTIFY_SHOP_ID,
+} from "./printify-shared.js";
 
 const PRINTIFY_API_BASE = "https://api.printify.com/v1";
 
@@ -46,7 +61,10 @@ function cacheSet(key, options) {
 }
 
 // lines: [{ id, variantId, quantity }]
-// Returns { countryCode, options: [{ key, methodId, label, cents }] }.
+// Returns { countryCode, options: [{ key, methodId, label, cents,
+// printifyCents, freeShipping }] }: `cents` is what the customer pays,
+// `printifyCents` what Printify charges the shop, and `freeShipping` is
+// "all", "partial" (only the mugs are charged) or "none".
 export async function quoteShipping({ lines, country }) {
   const countryCode = countryCodeFor(country);
 
@@ -74,8 +92,72 @@ export async function quoteShipping({ lines, country }) {
   const cached = cacheGet(cacheKey);
   if (cached) return { countryCode, options: cached };
 
+  const offersFreeShipping = countryCode === FREE_SHIPPING.countryCode;
+
+  // What Printify charges to ship the whole order and, for the US, which
+  // items are mugs (asked at the same time, to keep it quick).
+  const [fullRates, excluded] = await Promise.all([
+    printifyRates(lineItems, countryCode),
+    offersFreeShipping ? excludedFromFreeShipping(lineItems) : null,
+  ]);
+
+  // What the customer pays: the same, unless the free US shipping applies.
+  let customerRates = fullRates;
+  let freeShipping = "none";
+
+  if (offersFreeShipping) {
+    const paidLines = lineItems.filter((_, index) => excluded[index]);
+
+    if (paidLines.length === 0) {
+      customerRates = Object.fromEntries(
+        SHIPPING_METHODS.map((method) => [
+          method.key,
+          Number.isInteger(fullRates?.[method.key]) ? 0 : undefined,
+        ])
+      );
+      freeShipping = "all";
+    } else if (paidLines.length < lineItems.length) {
+      customerRates = await printifyRates(paidLines, countryCode);
+      freeShipping = "partial";
+    }
+  }
+
+  const options = SHIPPING_METHODS.map((method) => ({
+    key: method.key,
+    methodId: method.methodId,
+    label: method.label,
+    cents: customerRates?.[method.key],
+    printifyCents: fullRates?.[method.key],
+    freeShipping,
+  })).filter(
+    (option) =>
+      Number.isInteger(option.cents) &&
+      option.cents >= 0 &&
+      Number.isInteger(option.printifyCents) &&
+      option.printifyCents >= 0
+  );
+
+  if (options.length === 0) {
+    console.error(
+      "quoteShipping: no usable rates in",
+      JSON.stringify({ fullRates, customerRates })
+    );
+    throw httpError(
+      422,
+      "Sorry, we can't ship these items to that country right now. Please choose another country or contact us."
+    );
+  }
+
+  cacheSet(cacheKey, options);
+  return { countryCode, options };
+}
+
+// Printify's shipping rates in cents for these line items and country, e.g.
+// { standard: 475, priority: 900 }. Throws a customer-friendly error when
+// Printify can't be reached or can't ship there.
+async function printifyRates(lineItems, countryCode) {
   let response;
-  let result = null;
+  let result;
 
   try {
     response = await fetch(
@@ -131,21 +213,69 @@ export async function quoteShipping({ lines, country }) {
     );
   }
 
-  const options = SHIPPING_METHODS.map((method) => ({
-    key: method.key,
-    methodId: method.methodId,
-    label: method.label,
-    cents: result?.[method.key],
-  })).filter((option) => Number.isInteger(option.cents) && option.cents >= 0);
+  return result;
+}
 
-  if (options.length === 0) {
-    console.error("quoteShipping: no usable rates in", JSON.stringify(result));
+// Which line items do NOT get free shipping (mugs): [true, false, ...] in the
+// same order as lineItems. Each product's blueprint is read from Printify
+// once and remembered, since a product's blueprint never changes.
+const PRODUCT_KIND_TTL_MS = 24 * 60 * 60 * 1000;
+const productKindCache = new Map();
+
+const EXCLUDED_COLLECTIONS = COLLECTIONS.filter((collection) =>
+  FREE_SHIPPING.excludeCollections.includes(collection.key)
+);
+const KNOWN_BLUEPRINTS = new Set(
+  COLLECTIONS.flatMap((collection) => collection.match.ids || []).map(Number)
+);
+
+async function isExcludedProduct(productId) {
+  const hit = productKindCache.get(productId);
+  if (hit && Date.now() - hit.at < PRODUCT_KIND_TTL_MS) return hit.excluded;
+
+  let product = null;
+  try {
+    const response = await fetch(
+      `${PRINTIFY_API_BASE}/shops/${PRINTIFY_SHOP_ID}/products/${productId}.json`,
+      { headers: printifyHeaders() }
+    );
+    if (response.ok) product = await response.json();
+    else console.error("isExcludedProduct: Printify said", response.status, productId);
+  } catch (error) {
+    console.error("isExcludedProduct: could not reach Printify:", error.message);
+  }
+
+  if (!product) {
     throw httpError(
-      422,
-      "Sorry, we can't ship these items to that country right now. Please choose another country or contact us."
+      502,
+      "We couldn't work out shipping just now. Please try again in a moment."
     );
   }
 
-  cacheSet(cacheKey, options);
-  return { countryCode, options };
+  const blueprintId = Number(product.blueprint_id);
+
+  // Blueprints already listed in a collection are matched by number alone.
+  // Only a blueprint the shop has never used before needs its title.
+  const blueprintTitle = KNOWN_BLUEPRINTS.has(blueprintId)
+    ? ""
+    : (await getBlueprintTitleMap()).get(blueprintId) || "";
+
+  const excluded = EXCLUDED_COLLECTIONS.some((collection) =>
+    isInCategory(
+      { blueprint_id: blueprintId, blueprintTitle },
+      collection.match.keywords,
+      collection.match.ids,
+      collection.match.exclude
+    )
+  );
+
+  productKindCache.set(productId, { at: Date.now(), excluded });
+  return excluded;
+}
+
+async function excludedFromFreeShipping(lineItems) {
+  const ids = [...new Set(lineItems.map((item) => item.product_id))];
+  const results = await Promise.all(ids.map((id) => isExcludedProduct(id)));
+  const byId = new Map(ids.map((id, index) => [id, results[index]]));
+  return lineItems.map((item) => byId.get(item.product_id));
 }

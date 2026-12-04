@@ -114,15 +114,22 @@ export default async function handler(req, res) {
       });
 
       // Safety net: Printify's own shipping charge for this order should equal
-      // what the customer paid for shipping. If it ever doesn't, we want to
-      // know about it (this only logs; the order is already paid and made).
+      // the shipping Printify quoted at checkout (printifyShippingCents; the
+      // customer may have paid less because of the free US shipping, see
+      // api/_lib/shipping.js). Orders started before that field existed
+      // only have shippingCents. If they ever differ, we want to know about
+      // it (this only logs; the order is already paid and made).
+      const quotedShippingCents = Number.isInteger(savedOrder.printifyShippingCents)
+        ? savedOrder.printifyShippingCents
+        : savedOrder.shippingCents;
+
       if (
-        Number.isInteger(savedOrder.shippingCents) &&
+        Number.isInteger(quotedShippingCents) &&
         Number.isInteger(order?.total_shipping) &&
-        order.total_shipping !== savedOrder.shippingCents
+        order.total_shipping !== quotedShippingCents
       ) {
         console.error(
-          `confirm-order: shipping mismatch for tracker ${tracker} -- customer paid ${savedOrder.shippingCents}, Printify charges ${order.total_shipping} (cents)`
+          `confirm-order: shipping mismatch for tracker ${tracker} -- Printify quoted ${quotedShippingCents}, now charges ${order.total_shipping}, customer paid ${savedOrder.shippingCents} (cents)`
         );
       }
 

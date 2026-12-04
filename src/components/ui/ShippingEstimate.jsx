@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { COUNTRIES } from "../../config/countries.js";
-import { PRINT_TIME_TEXT } from "../../config/shipping.js";
+import { FREE_SHIPPING_TEXT, PRINT_TIME_TEXT } from "../../config/shipping.js";
 import useShippingQuote from "../../hooks/useShippingQuote";
 import { getSavedCountry, saveCountry } from "../../utils/shippingCountry";
 import "../../styles/shipping.css";
@@ -69,6 +69,7 @@ function ShippingEstimate({ productId, variantId, quantity, inSection = false })
                 <span>
                   <strong>{option.label}</strong>
                   <span className="ship-eta">{option.estimate}</span>
+                  {option.note && <span className="ship-free">{option.note}</span>}
                 </span>
                 <span className="ship-price">{option.price}</span>
               </li>
@@ -78,8 +79,9 @@ function ShippingEstimate({ productId, variantId, quantity, inSection = false })
       </div>
 
       <p className="ship-note">
-        Shipping is added at checkout and is not part of the item price. Each
-        item is printed first ({PRINT_TIME_TEXT}).{" "}
+        {FREE_SHIPPING_TEXT}. For other countries, shipping is added at
+        checkout and is not part of the item price. Each item is printed
+        first ({PRINT_TIME_TEXT}).{" "}
         <Link to="/shipping-returns">Shipping &amp; returns</Link>
       </p>
     </div>

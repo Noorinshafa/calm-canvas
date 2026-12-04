@@ -11,6 +11,15 @@ import {
 // server in create-checkout-session.js.
 //
 // POST { country: "Canada", cart: [{ id, variantId, quantity }] }
+// The line shown under a delivery option when the free US shipping applies.
+function freeShippingNote(freeShipping) {
+  if (freeShipping === "all") return "Free US shipping";
+  if (freeShipping === "partial") {
+    return "For the mugs only. Everything else ships free in the US";
+  }
+  return "";
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -54,8 +63,11 @@ export default async function handler(req, res) {
         key: option.key,
         label: option.label,
         cents: option.cents,
-        price: `$${(option.cents / 100).toFixed(2)}`,
+        price: option.cents === 0 ? "Free" : `$${(option.cents / 100).toFixed(2)}`,
         estimate: deliveryEstimate(option.key, countryCode),
+        // Free US shipping (api/_lib/shipping.js): a short line to show
+        // under the option. Printify's own charge is never sent out.
+        note: freeShippingNote(option.freeShipping),
       })),
     });
   } catch (error) {

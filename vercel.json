@@ -17,6 +17,206 @@
       ],
       "destination": "https://www.shopcalmcanvas.com/$1",
       "permanent": true
+    },
+    {
+      "source": "/products/unisex-heavy-blendtm-hooded-sweatshirt",
+      "destination": "/products/floral-love-graphic-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/give-thanks-grateful-heart-gnome-and-pumpkins-polyester-tee-thanks-giving-gift-f",
+      "destination": "/products/give-thanks-grateful-heart-gnome-and-pumpkins-polyester-tee",
+      "permanent": true
+    },
+    {
+      "source": "/products/thanksgiving-weekender-bag-autumn-harvest-travel-tote-fall-leaves-overnight-bag",
+      "destination": "/products/autumn-theme-thanksgiving-weekender-bag",
+      "permanent": true
+    },
+    {
+      "source": "/products/vintage-rose-floral-hoodie",
+      "destination": "/products/vintage-rose-floral-hoodie-for-woman",
+      "permanent": true
+    },
+    {
+      "source": "/products/fall-patch-letters-hoodie",
+      "destination": "/products/pumpkin-keeps-me-nice-back-design-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/gorgeous-floral-be-kind-sweatshirt",
+      "destination": "/products/gorgeous-floral-crewneck-sweatshirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/silhouette-couple-love-t-shirt",
+      "destination": "/products/romantic-couple-graphic-tee",
+      "permanent": true
+    },
+    {
+      "source": "/products/geisha-profile-illustration-t-shirt",
+      "destination": "/products/japanese-hairpin-woman-graphic-tee",
+      "permanent": true
+    },
+    {
+      "source": "/products/red-marble-floral-latte-mug",
+      "destination": "/products/red-marble-floral-latte-ceramic-mug",
+      "permanent": true
+    },
+    {
+      "source": "/products/teal-braided-hair-with-bows-mug",
+      "destination": "/products/teal-braided-hair-with-bows-ceramic-coffee-cup",
+      "permanent": true
+    },
+    {
+      "source": "/products/pastel-butterflies-mug",
+      "destination": "/products/colorful-butterfly-ceramic-coffee-cup",
+      "permanent": true
+    },
+    {
+      "source": "/products/daisy-border-black-mug",
+      "destination": "/products/black-floral-ceramic-coffee-cup",
+      "permanent": true
+    },
+    {
+      "source": "/products/yellow-and-red-tulips-mug",
+      "destination": "/products/ceramic-floral-coffee-cup",
+      "permanent": true
+    },
+    {
+      "source": "/products/die-first-skull-flames-t-shirt",
+      "destination": "/products/horror-skull-graphic-t-shirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/distressed-skull-graphic-tee",
+      "destination": "/products/gothic-rock-skull-t-shirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/classy-skeleton-tee",
+      "destination": "/products/skull-with-top-hat-illustration-t-shirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/watercolor-butterflies-hoodie",
+      "destination": "/products/pastel-pink-blue-green-watercolor-butterflies-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/pink-ribbon-bow-hoodie",
+      "destination": "/products/pink-ribbon-bow-hoodie-with-cute-bow-sleeve-design",
+      "permanent": true
+    },
+    {
+      "source": "/products/royal-skull-crown-hoodie",
+      "destination": "/products/royal-skull-with-crown-graphic-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/daisy-vine-phone-case",
+      "destination": "/products/floral-protective-phone-case",
+      "permanent": true
+    },
+    {
+      "source": "/products/sunflower-heart-tee",
+      "destination": "/products/floral-heart-outline-yellow-sunflower-shirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/ghost-and-vampire-window-sweatshirt",
+      "destination": "/products/believe-typography-sweatshirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/black-cat-trio-hoodie",
+      "destination": "/products/cat-mom-paw-print-back-fishbone-sleeve-design-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/meow-paw-print-hoodie",
+      "destination": "/products/meow-paw-print-hoodie-cat-boss-graphic-back",
+      "permanent": true
+    },
+    {
+      "source": "/products/silhouette-couple-holding-hands-hoodie",
+      "destination": "/products/silhouette-couple-holding-hands-black-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/jack-o-lantern-face-hoodie",
+      "destination": "/products/jack-o-lantern-face-zip-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/pink-watercolor-floral-weekender-bag",
+      "destination": "/products/pink-watercolor-floral-travel-weekender-bag",
+      "permanent": true
+    },
+    {
+      "source": "/products/ghost-wearing-beanie-hoodie",
+      "destination": "/products/halloween-boo-graphic-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/falling-for-you-hoodie",
+      "destination": "/products/falling-for-you-and-bow-design-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/cool-sunglasses-dog-mug",
+      "destination": "/products/cool-sunglasses-dog-mug-with-paw-print",
+      "permanent": true
+    },
+    {
+      "source": "/products/hanging-spider-mug",
+      "destination": "/products/halloween-black-spider-ceramic-mug",
+      "permanent": true
+    },
+    {
+      "source": "/products/yellow-floral-pattern-mug",
+      "destination": "/products/sunflower-tea-coffee-ceramic",
+      "permanent": true
+    },
+    {
+      "source": "/products/red-glitter-drip-mug",
+      "destination": "/products/red-glitter-drip-coffee-mug",
+      "permanent": true
+    },
+    {
+      "source": "/products/ocean-princess-hoodie",
+      "destination": "/products/teal-crown-silhouette-mermaid-wave-circle-design-hoodie",
+      "permanent": true
+    },
+    {
+      "source": "/products/believe-in-your-magic-tee",
+      "destination": "/products/purple-ribbon-design-t-shirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/peach-floral-pattern-tote-bag",
+      "destination": "/products/pink-blossoms-all-over-print-tote-bag",
+      "permanent": true
+    },
+    {
+      "source": "/products/fall-leaves-and-mushrooms-crewneck-sweatshirt",
+      "destination": "/products/memory-graphic-sweatshirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/black-dog-face-glasses-phone-case-cute-paw-print-phone-cover-white-background-gi",
+      "destination": "/products/black-dog-face-glasses-phone-case",
+      "permanent": true
+    },
+    {
+      "source": "/products/sport-motorcycle-tough-phone-case",
+      "destination": "/products/mustard-yellow-sport-motorcycle-tough-phone-case",
+      "permanent": true
+    },
+    {
+      "source": "/products/crowned-skull-tough-phone-case",
+      "destination": "/products/black-and-white-crowned-skull-tough-phone-case",
+      "permanent": true
     }
   ],
   "images": {

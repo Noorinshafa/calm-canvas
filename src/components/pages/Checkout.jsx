@@ -384,6 +384,7 @@ function Checkout() {
                   <span className="shipping-option-text">
                     <strong>{option.label}</strong>
                     <span className="ship-eta">{option.estimate}</span>
+                    {option.note && <span className="ship-free">{option.note}</span>}
                   </span>
                   <span className="shipping-option-price">{option.price}</span>
                 </label>
@@ -462,9 +463,11 @@ function Checkout() {
               {chosenShipping ? ` (${chosenShipping.label})` : ""}
             </span>
             <span>
-              {shippingCost !== null
-                ? `$${shippingCost.toFixed(2)}`
-                : "Choose your country"}
+              {shippingCost === null
+                ? "Choose your country"
+                : shippingCost === 0
+                  ? "Free"
+                  : `$${shippingCost.toFixed(2)}`}
             </span>
           </div>
 

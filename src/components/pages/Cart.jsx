@@ -144,8 +144,9 @@ function Cart() {
             </h3>
 
             <p className="cart-shipping-note">
-              Shipping is worked out at checkout from your country, so you
-              see the exact price before you pay.
+              Free US shipping on everything except mugs. For other
+              countries, shipping is worked out at checkout, so you see the
+              exact price before you pay.
             </p>
 
             <Link

@@ -712,7 +712,7 @@ function ProductDetails() {
   // sweatshirts (src/content/sale.js), from the price of the size/colour
   // chosen right now.
   const tag = product
-    ? priceTag(productSlug, activePriceValue, seo?.collection?.key)
+    ? priceTag(productSlug, activePriceValue, seo?.collection?.key, { id: product.id })
     : null;
 
   // The colour / size / model choices. Rendered once: under the photos on
@@ -1130,10 +1130,17 @@ function ProductDetails() {
   </li>
   <li>
     <FiGlobe aria-hidden="true" />
-    <span>
-      <strong>Ships to the US, UK, Canada &amp; Europe</strong>
-      Shipping price shown before you pay
-    </span>
+    {seo?.collection?.key === "mugs" ? (
+      <span>
+        <strong>Ships to the US, UK, Canada &amp; Europe</strong>
+        Shipping price shown before you pay
+      </span>
+    ) : (
+      <span>
+        <strong>Free shipping to the US</strong>
+        Also ships to the UK, Canada &amp; Europe
+      </span>
+    )}
   </li>
   <li>
     <FiRefreshCw aria-hidden="true" />

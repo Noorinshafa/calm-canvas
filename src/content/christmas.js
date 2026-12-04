@@ -23,7 +23,7 @@ export const CHRISTMAS_PICKS = [
     alt: "Merry Christmas Script Mug with a red glitter background, Christmas tree and gifts",
   },
   {
-    slug: "red-glitter-drip-mug",
+    slug: "red-glitter-drip-coffee-mug",
     home: true,
     tags: ["xmas"],
     badge: "Christmas",
@@ -39,7 +39,7 @@ export const CHRISTMAS_PICKS = [
     alt: "Red glitter and snowflake Christmas phone case",
   },
   {
-    slug: "pink-ribbon-bow-hoodie",
+    slug: "pink-ribbon-bow-hoodie-with-cute-bow-sleeve-design",
     home: true,
     tags: ["cozy"],
     badge: "Cozy winter",
@@ -47,7 +47,7 @@ export const CHRISTMAS_PICKS = [
     alt: "Burgundy hoodie with a pink bow design",
   },
   {
-    slug: "black-cat-trio-hoodie",
+    slug: "cat-mom-paw-print-back-fishbone-sleeve-design-hoodie",
     home: true,
     tags: ["cozy", "pet"],
     badge: "Cozy winter",
@@ -63,7 +63,7 @@ export const CHRISTMAS_PICKS = [
     alt: "Tote bag with a schnauzer portrait surrounded by other dogs",
   },
   {
-    slug: "cool-sunglasses-dog-mug",
+    slug: "cool-sunglasses-dog-mug-with-paw-print",
     home: true,
     tags: ["pet"],
     badge: "Dog lovers",
@@ -125,25 +125,25 @@ export const CHRISTMAS_PICKS = [
     line: "Sweatshirt gift for dog lovers",
   },
   {
-    slug: "meow-paw-print-hoodie",
+    slug: "meow-paw-print-hoodie-cat-boss-graphic-back",
     tags: ["cozy", "pet"],
     badge: "Cozy winter",
     line: "Hoodie gift for cat lovers",
   },
   {
-    slug: "gorgeous-floral-be-kind-sweatshirt",
+    slug: "gorgeous-floral-crewneck-sweatshirt",
     tags: ["cozy"],
     badge: "Cozy winter",
     line: "Floral sweatshirt gift for her",
   },
   {
-    slug: "silhouette-couple-holding-hands-hoodie",
+    slug: "silhouette-couple-holding-hands-black-hoodie",
     tags: ["cozy"],
     badge: "Cozy winter",
     line: "Hoodie gift for couples",
   },
   {
-    slug: "red-marble-floral-latte-mug",
+    slug: "red-marble-floral-latte-ceramic-mug",
     tags: [],
     badge: "Gift for her",
     line: "Latte mug for tea and coffee lovers",

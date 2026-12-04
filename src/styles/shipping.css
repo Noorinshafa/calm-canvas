@@ -72,6 +72,15 @@
   white-space: nowrap;
 }
 
+/* "Free US shipping" under a delivery option (api/shipping-quote.js). */
+.ship-free {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #2A3723;
+}
+
 /* Checkout: the delivery choices */
 .shipping-options {
   display: grid;

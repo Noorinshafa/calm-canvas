@@ -131,9 +131,12 @@ export default async function handler(req, res) {
 
     if (Number(expectedShippingCents) !== shippingChoice.cents) {
       return res.status(409).json({
-        error: `Shipping for your order is now $${(
-          shippingChoice.cents / 100
-        ).toFixed(2)}. Please check the total and continue.`,
+        error:
+          shippingChoice.cents === 0
+            ? "Shipping for your order is now free. Please check the total and continue."
+            : `Shipping for your order is now $${(
+                shippingChoice.cents / 100
+              ).toFixed(2)}. Please check the total and continue.`,
         code: "SHIPPING_CHANGED",
       });
     }
@@ -279,6 +282,9 @@ export default async function handler(req, res) {
       tracker,
       shippingMethodId: shippingChoice.methodId,
       shippingCents: shippingChoice.cents,
+      // What Printify charges the shop for shipping (more than shippingCents
+      // when the free US shipping applies). Only used to check the order.
+      printifyShippingCents: shippingChoice.printifyCents,
       cart: pricedCart,
       shipping: {
         firstName: shipping.firstName || "",

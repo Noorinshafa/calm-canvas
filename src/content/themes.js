@@ -280,7 +280,7 @@ export const THEME_PAGES = [
     // order), so it has a mix of products. A slug that no longer exists is
     // skipped and the next design takes its place.
     homeSlugs: [
-      "fall-patch-letters-hoodie",
+      "pumpkin-keeps-me-nice-back-design-hoodie",
       "autumn-pumpkin-patch-phone-case",
       "vintage-pumpkin-truck-t-shirt",
     ],

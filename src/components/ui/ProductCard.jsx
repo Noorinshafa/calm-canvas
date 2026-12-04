@@ -63,7 +63,7 @@ function ProductCard({
   const href = productPath({ id, slug });
   const name = cleanProductName(title);
   const collection = findCollectionForProduct({ blueprintTitle, blueprint_id, title });
-  const tag = priceTag(slug, priceValue, collection?.key);
+  const tag = priceTag(slug, priceValue, collection?.key, { id });
   const studio = Boolean(cardImage);
   const photo = cardImage || image;
   // The back photo is on white like the front one, so it is shown whole and

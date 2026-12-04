@@ -147,8 +147,9 @@ function ProductAccordions({ storyHtml, details, sizeGuide }) {
               allow around 2–7 business days to print and prepare, plus delivery.
             </li>
             <li>
-              We ship to the US, UK, Canada and Europe. The shipping price for your
-              country is shown before you pay.
+              We ship to the US, UK, Canada and Europe. Shipping to the US is free
+              on everything except mugs; for other countries the shipping price
+              is shown before you pay.
             </li>
             <li>
               Damaged, defective or incorrect items are replaced with a free
