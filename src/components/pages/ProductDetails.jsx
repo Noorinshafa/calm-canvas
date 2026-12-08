@@ -1130,7 +1130,7 @@ function ProductDetails() {
   </li>
   <li>
     <FiGlobe aria-hidden="true" />
-    {seo?.collection?.key === "mugs" ? (
+    {["mugs", "sweatshirts"].includes(seo?.collection?.key) ? (
       <span>
         <strong>Ships to the US, UK, Canada &amp; Europe</strong>
         Shipping price shown before you pay

@@ -148,7 +148,7 @@ function ProductAccordions({ storyHtml, details, sizeGuide }) {
             </li>
             <li>
               We ship to the US, UK, Canada and Europe. Shipping to the US is free
-              on everything except mugs; for other countries the shipping price
+              on everything except mugs and sweatshirts; for other countries the shipping price
               is shown before you pay.
             </li>
             <li>

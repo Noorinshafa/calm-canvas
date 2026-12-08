@@ -14,11 +14,12 @@
 //
 // FREE US SHIPPING (owner's offer, 4 Dec 2026, FREE_SHIPPING in
 // src/config/shipping.js): for US addresses the customer pays no shipping,
-// except for mugs. If the cart has mugs and other items, the customer pays
-// only what Printify charges to ship the mugs on their own. Printify still
+// except for mugs and sweatshirts (FREE_SHIPPING.excludeCollections). If the
+// cart has those and other items, the customer pays only what Printify
+// charges to ship the mugs and sweatshirts on their own. Printify still
 // bills the shop its normal shipping for the whole order; each option keeps
 // that amount as `printifyCents` (used only to check the order afterwards).
-// Whether an item is a mug is decided here from Printify's own product data
+// Whether an item is left out (a mug or a sweatshirt) is decided here from Printify's own product data
 // (its blueprint), never from anything the browser sends.
 import { countryCodeFor } from "../../src/config/countries.js";
 import { FREE_SHIPPING, SHIPPING_METHODS } from "../../src/config/shipping.js";
@@ -64,7 +65,7 @@ function cacheSet(key, options) {
 // Returns { countryCode, options: [{ key, methodId, label, cents,
 // printifyCents, freeShipping }] }: `cents` is what the customer pays,
 // `printifyCents` what Printify charges the shop, and `freeShipping` is
-// "all", "partial" (only the mugs are charged) or "none".
+// "all", "partial" (only the mugs and sweatshirts are charged) or "none".
 export async function quoteShipping({ lines, country }) {
   const countryCode = countryCodeFor(country);
 
@@ -95,7 +96,7 @@ export async function quoteShipping({ lines, country }) {
   const offersFreeShipping = countryCode === FREE_SHIPPING.countryCode;
 
   // What Printify charges to ship the whole order and, for the US, which
-  // items are mugs (asked at the same time, to keep it quick).
+  // items are left out of it (asked at the same time, to keep it quick).
   const [fullRates, excluded] = await Promise.all([
     printifyRates(lineItems, countryCode),
     offersFreeShipping ? excludedFromFreeShipping(lineItems) : null,
@@ -216,7 +217,7 @@ async function printifyRates(lineItems, countryCode) {
   return result;
 }
 
-// Which line items do NOT get free shipping (mugs): [true, false, ...] in the
+// Which line items do NOT get free shipping (mugs, sweatshirts): [true, ...] in the
 // same order as lineItems. Each product's blueprint is read from Printify
 // once and remembered, since a product's blueprint never changes.
 const PRODUCT_KIND_TTL_MS = 24 * 60 * 60 * 1000;

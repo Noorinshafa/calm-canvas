@@ -26,18 +26,20 @@ export const SHIPPING_METHODS = [
 
 export const PRINT_TIME_TEXT = "2–7 business days";
 
-// Free shipping offer (owner's decision, 4 December 2026): US addresses pay
-// no shipping, except for mugs. In a US cart with mugs and other items, the
-// customer pays only the mugs' shipping. Applied on the server in
+// Free shipping offer (owner's decision, 4 December 2026; sweatshirts left
+// out on 8 December 2026): US addresses pay no shipping, except for mugs and
+// sweatshirts. In a US cart with those and other items, the customer pays
+// only the shipping for the mugs and sweatshirts. Applied on the server in
 // api/_lib/shipping.js (the price the customer pays and the price shown come
 // from there); the wording on the site uses FREE_SHIPPING_TEXT. To end the
 // offer, set countryCode to "" (and update the wording that uses it).
 export const FREE_SHIPPING = {
   countryCode: "US",
-  excludeCollections: ["mugs"],
+  excludeCollections: ["mugs", "sweatshirts"],
 };
 
-export const FREE_SHIPPING_TEXT = "Free US shipping on everything except mugs";
+export const FREE_SHIPPING_TEXT =
+  "Free US shipping on everything except mugs and sweatshirts";
 
 // Delivery estimates from Printify's Help Center ("What are Printify's
 // shipping options?"). They count from when the order leaves production and

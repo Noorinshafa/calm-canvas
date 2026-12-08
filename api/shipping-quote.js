@@ -15,7 +15,7 @@ import {
 function freeShippingNote(freeShipping) {
   if (freeShipping === "all") return "Free US shipping";
   if (freeShipping === "partial") {
-    return "For the mugs only. Everything else ships free in the US";
+    return "For the mugs and sweatshirts only. Everything else ships free in the US";
   }
   return "";
 }

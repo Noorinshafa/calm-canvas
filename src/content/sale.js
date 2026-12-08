@@ -18,8 +18,8 @@
 // To add a product: put its slug (the last part of its /products/... address)
 // in SALE_SLUGS, but only if it really was sold at WAS_PRICE before.
 //
-// Price drops (added 4 Dec 2026): products whose price the owner really
-// lowered in Printify between 30 Nov and 4 Dec 2026. PRICE_DROPS holds each
+// Price drops (added 4 Dec 2026, sweatshirts added 8 Dec 2026): products
+// whose price the owner really lowered in Printify after 30 Nov 2026. PRICE_DROPS holds each
 // one's previous price (its lowest price, as listed on this site on 30 Nov
 // 2026, from the catalog snapshot of that day). Only drops of MIN_PERCENT or
 // more are listed, and mugs are left out (the owner did not ask for them).
@@ -79,8 +79,28 @@ export const PRICE_DROPS = new Map([
   ["6a809fb7854b11d74d08c809", 95], // Black Spider Web Pattern Hoodie
   ["6a809c90d65de173b8099548", 95], // Falling Autumn Leaves Hoodie
   ["6a809aa9d9cfa70ce30ac4fa", 95], // Autumn Watercolor Gradient Hoodie
-  // Sweatshirts
+  // Sweatshirts (prices lowered on 8 Dec 2026; their short-lived higher
+  // prices of 4 Dec are NOT used as the previous price). Left out: the 8
+  // Christmas sweatshirts (they have the $60 sale above), the ones whose
+  // price did not drop by MIN_PERCENT, and two whose design was replaced
+  // (Believe Typography, Memory Graphic).
   ["6a83925141def4ea4e01d50a", 50.99], // Ghosts at the Window Sweatshirt
+  ["6ab695c564a7a404040564d3", 45.78], // Mona Lisa Portrait Sweatshirt
+  ["6a887b180bb8aed7d50dcf95", 40.78], // Watercolor Samurai Illustration Sweatshirt
+  ["6a80404e544d1332da0cad9e", 40.78], // Schnauzer and Pack of Dogs Crewneck Sweatshirt
+  ["6a803e80544d1332da0cac13", 41.95], // Australian Shepherd in Witch Hat Sweatshirt
+  ["6a839359eeb440bb160c92ed", 45.28], // Dancing Ghosts Crewneck Sweater
+  ["6ab68cb6bd3a000e1706fce1", 40.28], // Pumpkin Love Crewneck Sweatshirt
+  ["6a862c3d79c3d6bf2a098d7f", 40.28], // Blue Dolphins Crewneck Sweatshirt
+  ["6a8395c037d7fe02a30a86dd", 40.28], // Black Cat 'Meow' Sign Sweatshirt
+  ["6a80428b8fde26feb80b6abe", 40.28], // Red Spider Mask Sweatshirt
+  ["6a8491586cbe98faa20894ed", 46.13], // Step Out of Your Comfort Zone Sweatshirt
+  ["6adf8247c392daed6500d74f", 45.2], // Christmas Penguin and Tree Sweatshirt
+  ["6a8a0dd23ca68b402a0fd6e0", 45.2], // Watercolor Purple and Pink Butterflies Sweatshirt
+  ["6a848f905b2598a3e1059e0c", 50.2], // Sunflower Bouquet Crewneck Sweatshirt
+  ["6a83908feccf2edda5066beb", 50.2], // Cute Ghost Duo Halloween Sweatshirt
+  ["6a848d6c54baac2309065208", 50.07], // Don't Stop, Stay Proud Sweatshirt
+  ["6a67d7b17c9666b6bb0ec923", 45.99], // Black Spider Graphic Sweatshirt
   // Tote bags
   ["6a72491f61fa4a6c1c076111", 42.63], // Pink Blossoms All-Over Print Tote Bag
   // T-shirts

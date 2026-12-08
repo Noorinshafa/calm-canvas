@@ -144,7 +144,7 @@ function Cart() {
             </h3>
 
             <p className="cart-shipping-note">
-              Free US shipping on everything except mugs. For other
+              Free US shipping on everything except mugs and sweatshirts. For other
               countries, shipping is worked out at checkout, so you see the
               exact price before you pay.
             </p>

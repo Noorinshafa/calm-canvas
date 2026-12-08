@@ -14,10 +14,10 @@ function HomeTopBar({ festive = false }) {
       >
         <span className="home-topbar-long">
           {festive ? "Christmas gifts are here." : "Printed to order for you."}{" "}
-          Free US shipping on everything except mugs.
+          Free US shipping on everything except mugs and sweatshirts.
         </span>
         <span className="home-topbar-short">
-          Free US shipping, except mugs
+          Free US shipping on hoodies, tees, bags &amp; cases
         </span>
       </Link>
     </div>

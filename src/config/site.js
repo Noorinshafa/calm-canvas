@@ -308,7 +308,7 @@ export const SHIPPING_SECTIONS = [
   {
     heading: "Shipping Costs & Delivery",
     paragraphs: [
-      "Shipping to the United States is free on everything except mugs. If a US order includes mugs, you pay only the shipping for the mugs, and the rest of the order ships free.",
+      "Shipping to the United States is free on everything except mugs and sweatshirts. If a US order includes mugs or sweatshirts, you pay only the shipping for those items, and the rest of the order ships free.",
       "For the United Kingdom, Canada and Europe, shipping is charged in addition to the price of your items. It is worked out at checkout from the items in your cart and the country you are sending them to, and you see the exact price before you pay. We charge what our production partner charges to ship your order, with no hidden fees.",
       "Orders are sent by Standard delivery. As a guide, once your order has been printed, it usually takes about 2–5 business days within the United States and about 10–30 business days to other countries. These are estimates from our production partner. Carriers, customs and local holidays can cause delays.",
       "We ship to the United States, the United Kingdom, Canada and Europe (the 27 EU countries plus Norway, Switzerland and Iceland). We are not able to accept orders for other countries. If a particular item can't be shipped to your country, checkout will tell you before you pay. Customs duties, import taxes or local fees may apply depending on your country. They are set by the destination country, are not included in our shipping price, and are the recipient's responsibility.",
@@ -349,7 +349,7 @@ export const SHIPPING_FAQ = [
   },
   {
     q: "How much does shipping cost?",
-    a: "Shipping to the United States is free on everything except mugs (a US order with mugs pays only the mugs' shipping). For the UK, Canada and Europe, shipping is added at checkout and depends on the items in your cart and your country. Choose your country on a product page or at checkout to see the exact price before you pay.",
+    a: "Shipping to the United States is free on everything except mugs and sweatshirts (a US order with mugs or sweatshirts pays only their shipping). For the UK, Canada and Europe, shipping is added at checkout and depends on the items in your cart and your country. Choose your country on a product page or at checkout to see the exact price before you pay.",
   },
   {
     q: "How long does it take to receive my order?",
