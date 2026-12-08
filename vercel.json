@@ -217,6 +217,21 @@
       "source": "/products/crowned-skull-tough-phone-case",
       "destination": "/products/black-and-white-crowned-skull-tough-phone-case",
       "permanent": true
+    },
+    {
+      "source": "/products/ugly-christmas-sweater-sweatshirt-unisex-christmas-crewneck-with-retro-reindeer",
+      "destination": "/products/ugly-christmas-sweater-sweatshirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/funny-christmas-sweatshirt-santa-crewneck-dear-santa-i-can-explain-santa-knows-i",
+      "destination": "/products/funny-christmas-santa-crewneck-sweatshirt",
+      "permanent": true
+    },
+    {
+      "source": "/products/cozy-christmas-cat-sweatshirt-burgundy-holiday-graphic-pullover",
+      "destination": "/products/cozy-christmas-cat-sweatshirt",
+      "permanent": true
     }
   ],
   "images": {

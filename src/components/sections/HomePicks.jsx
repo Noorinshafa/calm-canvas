@@ -47,6 +47,48 @@ export function pickMix(products, { skipSlugs = new Set(), count = COUNT } = {})
   return chosen;
 }
 
+// "Studio picks": hoodies and sweatshirts with the strongest photos, chosen
+// by the owner's request (8 Dec 2026) so the home page looks its best. Listed
+// by Printify product id, so renaming a product in Printify keeps it here. A
+// product that is removed or hidden is skipped, and the row is topped up with
+// other hoodies and sweatshirts.
+const STUDIO_PICK_IDS = [
+  "6ade1642a8de28ce9200f1d0", // Red and Green Snowflake Christmas Hoodie
+  "6af9c72559c1284d9f0228f2", // Women's Floral LOVE Graphic Sweatshirt
+  "6a88c2c5f4cb4a55f8060887", // Watercolor Floral Pattern Hoodie
+  "6a8a0dd23ca68b402a0fd6e0", // Watercolor Purple and Pink Butterflies Sweatshirt
+  "6b03363ed0494fc130011b37", // Floral Love Graphic Hoodie
+  "6adf8247c392daed6500d74f", // Christmas Penguin and Tree Sweatshirt
+  "6a88d58e08274c014000eb5c", // Yellow Watercolor Sunflower Pattern Hoodie
+  "6ab695c564a7a404040564d3", // Mona Lisa Portrait Sweatshirt
+];
+const STUDIO_COLLECTIONS = COLLECTIONS.filter((collection) =>
+  ["hoodies", "sweatshirts"].includes(collection.key)
+);
+
+function studioPicks(products, { skipSlugs = new Set(), count = COUNT } = {}) {
+  const usable = (product) =>
+    product &&
+    product.image &&
+    product.indexable !== false &&
+    !skipSlugs.has(product.slug);
+  const byId = new Map(products.map((product) => [product.id, product]));
+  const chosen = STUDIO_PICK_IDS.map((id) => byId.get(id)).filter(usable).slice(0, count);
+
+  if (chosen.length < count) {
+    const taken = new Set([...skipSlugs, ...chosen.map((product) => product.slug)]);
+    const extra = products.filter(
+      (product) =>
+        usable(product) &&
+        !taken.has(product.slug) &&
+        STUDIO_COLLECTIONS.some((collection) => productInCollection(product, collection))
+    );
+    chosen.push(...extra.slice(0, count - chosen.length));
+  }
+
+  return chosen;
+}
+
 // One product card on the home page: the same card as the shop pages
 // (src/components/ui/ProductCard.jsx), sized for the home page grid.
 export function HomeProductCard({ product }) {
@@ -56,7 +98,7 @@ export function HomeProductCard({ product }) {
 function HomePicks({ festive = false }) {
   const { products, loading, error } = useProducts();
   const picks = useMemo(
-    () => pickMix(products, { skipSlugs: festive ? CHRISTMAS_HOME_SLUGS : new Set() }),
+    () => studioPicks(products, { skipSlugs: festive ? CHRISTMAS_HOME_SLUGS : new Set() }),
     [products, festive]
   );
 
@@ -98,7 +140,7 @@ export function HomeAlsoLike({ festive = false }) {
   const { products, loading, error } = useProducts();
   const picks = useMemo(() => {
     const shown = new Set(festive ? CHRISTMAS_HOME_SLUGS : []);
-    pickMix(products, { skipSlugs: new Set(shown) }).forEach((product) => shown.add(product.slug));
+    studioPicks(products, { skipSlugs: new Set(shown) }).forEach((product) => shown.add(product.slug));
     return pickMix(products, { skipSlugs: shown });
   }, [products, festive]);
 

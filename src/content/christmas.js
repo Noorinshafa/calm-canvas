@@ -81,7 +81,7 @@ export const CHRISTMAS_PICKS = [
 
   // The shop's other Christmas designs (Christmas page only).
   {
-    slug: "cozy-christmas-cat-sweatshirt-burgundy-holiday-graphic-pullover",
+    slug: "cozy-christmas-cat-sweatshirt",
     tags: ["xmas", "cozy", "pet"],
     badge: "Christmas",
     line: "Christmas sweatshirt for cat lovers",
@@ -105,7 +105,7 @@ export const CHRISTMAS_PICKS = [
     line: "Gnome trio Christmas hoodie",
   },
   {
-    slug: "funny-christmas-sweatshirt-santa-crewneck-dear-santa-i-can-explain-santa-knows-i",
+    slug: "funny-christmas-santa-crewneck-sweatshirt",
     tags: ["xmas", "cozy"],
     badge: "Christmas",
     line: "Funny Santa sweatshirt for a laugh",

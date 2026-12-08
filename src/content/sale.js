@@ -15,8 +15,10 @@
 // Nothing here changes a real price: the cart, checkout and Safepay always use
 // the product's actual price from Printify.
 //
-// To add a product: put its slug (the last part of its /products/... address)
-// in SALE_SLUGS, but only if it really was sold at WAS_PRICE before.
+// To add a product: put its Printify product id in SALE_IDS, but only if it
+// really was sold at WAS_PRICE before. (Ids, not web addresses: renaming a
+// product in Printify changes its address, and on 8 Dec 2026 that silently
+// removed the tag from two of these.)
 //
 // Price drops (added 4 Dec 2026, sweatshirts added 8 Dec 2026): products
 // whose price the owner really lowered in Printify after 30 Nov 2026. PRICE_DROPS holds each
@@ -40,15 +42,17 @@ export const WAS_PRICE = 60;
 // Last day of the sale (inclusive, the visitor's own time zone).
 const SALE_ENDS = new Date(2026, 11, 26, 23, 59, 59); // 26 December 2026
 
-export const SALE_SLUGS = new Set([
-  "ugly-christmas-sweater-sweatshirt-unisex-christmas-crewneck-with-retro-reindeer",
-  "botanical-bloom-floral-crewneck-sweatshirt-for-woman",
-  "vintage-radio-cassette-collage-sweatshirt",
-  "cozy-christmas-cat-sweatshirt-burgundy-holiday-graphic-pullover",
-  "vintage-cat-with-glasses-sweatshirt",
-  "you-are-so-bootiful-skeleton-illustration-sweatshirt",
-  "do-you-believe-in-humans-ghost-duo-sweatshirt",
-  "fall-leaves-and-mushrooms-crewneck-sweatshirt",
+// The sweatshirts the owner confirmed were listed at $60. "Fall Leaves and
+// Mushrooms" (68a8925e689ce577fb0a0c85) was confirmed too, but it has since
+// been replaced by a different design ("Memory Graphic"), so it is left out.
+export const SALE_IDS = new Set([
+  "6af86ae6f82bf2acb409bc08", // Ugly Christmas Sweater Sweatshirt
+  "6adcfa25a01c71b40b093595", // Botanical Bloom Floral Crewneck Sweatshirt
+  "6adcf73a5f46552c0d082ce4", // Vintage Radio Cassette Collage Sweatshirt
+  "6ad72a0cca090505ac06c76a", // Cozy Christmas Cat Sweatshirt
+  "6a838bf0eccf2edda50667a1", // Vintage Cat with Glasses Sweatshirt
+  "6a803a2d544d1332da0ca945", // You Are So BOOtiful Skeleton Sweatshirt
+  "6a8043c86b09edaab404ff2a", // Do You Believe in Humans? Ghost Duo Sweatshirt
 ]);
 
 // Smallest saving worth a tag.
@@ -148,8 +152,8 @@ const SPECIAL_MAX = 50;
 // { wasPrice, percent } for a product on sale at `price` (a number, in
 // dollars), or null when it is not on sale, the sale is over, or the price is
 // not below the previous price (e.g. a larger size that costs more).
-export function saleInfo(slug, price, now = new Date()) {
-  if (!slug || !SALE_SLUGS.has(slug) || now > SALE_ENDS) return null;
+export function saleInfo(id, price, now = new Date()) {
+  if (!id || !SALE_IDS.has(String(id)) || now > SALE_ENDS) return null;
 
   const value = Number(price);
   if (!Number.isFinite(value) || value <= 0 || value >= WAS_PRICE) return null;
@@ -168,7 +172,7 @@ export function saleInfo(slug, price, now = new Date()) {
 // `collectionKey` is the product's collection ("sweatshirts", "mugs", ...);
 // `id` is its Printify product id (for PRICE_DROPS).
 export function priceTag(slug, price, collectionKey, { id = "", now = new Date() } = {}) {
-  const sale = saleInfo(slug, price, now);
+  const sale = saleInfo(id, price, now);
   if (sale) return { type: "sale", label: `${sale.percent}% OFF`, wasPrice: sale.wasPrice };
 
   const drop = priceDropInfo(id, price, now);
