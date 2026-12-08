@@ -20,7 +20,7 @@
 // product in Printify changes its address, and on 8 Dec 2026 that silently
 // removed the tag from two of these.)
 //
-// Price drops (added 4 Dec 2026, sweatshirts added 8 Dec 2026): products
+// Price drops (added 4 Dec 2026, sweatshirts 8 Dec, hoodies updated 9 Dec): products
 // whose price the owner really lowered in Printify after 30 Nov 2026. PRICE_DROPS holds each
 // one's previous price (its lowest price, as listed on this site on 30 Nov
 // 2026, from the catalog snapshot of that day). Only drops of MIN_PERCENT or
@@ -72,17 +72,36 @@ export const PRICE_DROPS = new Map([
   ["6a888966a9520d71fa0e90a1", 30.99], // Sunflower Field Tough Phone Case
   ["6a80e43e510b14394902935b", 33.99], // Black and White Bat Pattern Phone Case
   ["6a80e1b29a12f41c460bc788", 33.99], // Red Glitter Drip Phone Case
-  // Hoodies
-  ["6a834d632d33e52a730471ae", 50.99], // Halloween Night Bat Silhouette Hoodie
-  ["6a8380412e7ea0b0a803ce53", 50.18], // Silhouette Couple Holding Hands Black Hoodie
-  ["6a9dd0687f05b87d4e079d6f", 55.43], // Faith Script Hoodie
-  ["6a9dcc22d7087f41d50db1ab", 55.15], // Minimal Ants Illustration Hoodie
-  ["6a88c2c5f4cb4a55f8060887", 95.27], // Watercolor Floral Pattern Hoodie
-  ["6a8a034482fd9fafc801fc31", 95], // Tiger Stripe Allover Print Hoodie
-  ["6a88d58e08274c014000eb5c", 95], // Yellow Watercolor Sunflower Pattern Hoodie
-  ["6a809fb7854b11d74d08c809", 95], // Black Spider Web Pattern Hoodie
-  ["6a809c90d65de173b8099548", 95], // Falling Autumn Leaves Hoodie
-  ["6a809aa9d9cfa70ce30ac4fa", 95], // Autumn Watercolor Gradient Hoodie
+  // Hoodies (prices lowered again on 9 Dec 2026). Each previous price is the
+  // LOWEST price the hoodie was seen selling at on this site since 30 Nov
+  // (30 Nov, 4 Dec and 8 Dec checks): e.g. the all-over-print hoodies sold
+  // at $85 from 4 Dec, so their tag is measured from $85, not $95. The $85
+  // the owner had planned for other hoodies was never charged, so it is not
+  // used. Left out (no real drop of MIN_PERCENT): Floral Love Graphic,
+  // Christmas Gnome Trio, Pumpkin Keeps Me Nice, Cat Mom, Vintage Rose,
+  // Red and Green Snowflake, Autumn Maple Leaves Zip.
+  ["6a80cbc7fbbfe7338a01c754", 35.97], // Halloween Gnome with Skull Hat Hoodie
+  ["6a9dd0687f05b87d4e079d6f", 46.65], // Faith Script Hoodie
+  ["6a8380412e7ea0b0a803ce53", 46.18], // Silhouette Couple Holding Hands Black Hoodie
+  ["6a834d632d33e52a730471ae", 45.99], // Halloween Night Bat Silhouette Hoodie
+  ["6a9dcc22d7087f41d50db1ab", 49.5], // Minimal Ants Illustration Hoodie
+  ["6a83826441def4ea4e01c743", 49.59], // Meow Paw Print Hoodie
+  ["6a765066e2e829b81c0b8e7c", 46.5], // Black Spider and Web Hoodie
+  ["6a834fc8b53d5a10bc0e98d3", 47.72], // Jack-o'-Lantern Face Zip Hoodie
+  ["6a9dcec026f77624df0e71d5", 53.63], // Flying Bats and Hanging Spider Hoodie
+  ["6a89d95a69582237f506903f", 50.83], // Blue Tropical Fish and Jellyfish Hoodie
+  ["6a89c23558ae23311105c09d", 50.83], // Royal Skull with Crown Graphic Hoodie
+  ["6a7653cdfa4015c40208cb20", 50.83], // Teal Crown Silhouette Mermaid Hoodie
+  ["6a8a08a6346a01c09106e0c3", 55.55], // Pastel Watercolor Butterflies Hoodie
+  ["6a89d4437087bb9709071f9d", 55.55], // Pink Ribbon Bow Hoodie
+  ["6a80a45d2f435256d20046c5", 55.39], // Halloween Boo Graphic Hoodie
+  ["6a80a1d32f435256d20044d6", 55.55], // Falling For You and Bow Design Hoodie
+  ["6a88c2c5f4cb4a55f8060887", 81.82], // Watercolor Floral Pattern Hoodie
+  ["6a8a034482fd9fafc801fc31", 85], // Tiger Stripe Allover Print Hoodie
+  ["6a88d58e08274c014000eb5c", 85], // Yellow Watercolor Sunflower Pattern Hoodie
+  ["6a809fb7854b11d74d08c809", 85], // Black Spider Web Pattern Hoodie
+  ["6a809c90d65de173b8099548", 85], // Falling Autumn Leaves Hoodie
+  ["6a809aa9d9cfa70ce30ac4fa", 85], // Autumn Watercolor Gradient Hoodie
   // Sweatshirts (prices lowered on 8 Dec 2026; their short-lived higher
   // prices of 4 Dec are NOT used as the previous price). Left out: the 8
   // Christmas sweatshirts (they have the $60 sale above), the ones whose
@@ -122,6 +141,12 @@ export const PRICE_DROPS = new Map([
 // From this price up, a price drop is shown in dollars ("$10 OFF").
 const PRICE_DROP_DOLLARS = 80;
 
+// Real savings of this many percent or less are labelled "Special Christmas
+// Offer" instead of a percentage (owner's choice, 9 Dec 2026). The old price
+// is still shown crossed out, so the real saving stays visible.
+const SMALL_SAVING_MAX = 10;
+const SMALL_SAVING_LABEL = "Special Christmas Offer";
+
 // { wasPrice, label } for a product whose price really dropped, or null.
 // The comparison is with the product's previous LOWEST price, so a bigger
 // size that costs more shows a smaller saving, or none, never a bigger one.
@@ -142,7 +167,7 @@ export function priceDropInfo(id, price, now = new Date()) {
       ? `$${Math.floor(wasPrice - value)} OFF`
       : `${percent}% OFF`;
 
-  return { wasPrice, label };
+  return { wasPrice, label, percent };
 }
 
 // Sweatshirts at or below this price show "Special Price".
@@ -165,18 +190,34 @@ export function saleInfo(id, price, now = new Date()) {
 }
 
 // The tag to show on a product, worked out from its current price:
-//   { type: "sale", label: "50% OFF", wasPrice: 60 }  real reduction
-//   { type: "sale", label: "$10 OFF", wasPrice: 95 }  real price drop
+//   { type: "sale", label: "50% OFF", wasPrice: 60, percent: 50 }  real reduction
+//   { type: "sale", label: "$15 OFF", wasPrice: 95, percent: 15 }  real price drop
+//   { type: "sale", label: "Special Christmas Offer", wasPrice: 85, percent: 10 }
+//                                                     real saving of 10% or less
 //   { type: "special", label: "Special Price" }       low-priced sweatshirt
 //   null                                              no tag
 // `collectionKey` is the product's collection ("sweatshirts", "mugs", ...);
 // `id` is its Printify product id (for PRICE_DROPS).
 export function priceTag(slug, price, collectionKey, { id = "", now = new Date() } = {}) {
   const sale = saleInfo(id, price, now);
-  if (sale) return { type: "sale", label: `${sale.percent}% OFF`, wasPrice: sale.wasPrice };
+  if (sale) {
+    return {
+      type: "sale",
+      label: sale.percent <= SMALL_SAVING_MAX ? SMALL_SAVING_LABEL : `${sale.percent}% OFF`,
+      wasPrice: sale.wasPrice,
+      percent: sale.percent,
+    };
+  }
 
   const drop = priceDropInfo(id, price, now);
-  if (drop) return { type: "sale", label: drop.label, wasPrice: drop.wasPrice };
+  if (drop) {
+    return {
+      type: "sale",
+      label: drop.percent <= SMALL_SAVING_MAX ? SMALL_SAVING_LABEL : drop.label,
+      wasPrice: drop.wasPrice,
+      percent: drop.percent,
+    };
+  }
 
   const value = Number(price);
   if (
@@ -189,4 +230,30 @@ export function priceTag(slug, price, collectionKey, { id = "", now = new Date()
   }
 
   return null;
+}
+
+// True while the Christmas sale tags can show (until SALE_ENDS).
+export function saleActive(now = new Date()) {
+  return now <= SALE_ENDS;
+}
+
+// The products that are really on sale right now, with their tag, and the
+// biggest real saving among them (for "up to N% off"). Worked out from the
+// same rules as the tags, so the claim always matches what the cards show.
+// `collectionKeyOf(product)` returns the product's collection key.
+export function saleSummary(products, collectionKeyOf, now = new Date()) {
+  const items = [];
+  let maxPercent = 0;
+
+  for (const product of products || []) {
+    const tag = priceTag(product.slug, product.priceValue, collectionKeyOf(product), {
+      id: product.id,
+      now,
+    });
+    if (tag?.type !== "sale") continue;
+    items.push(product);
+    maxPercent = Math.max(maxPercent, tag.percent || 0);
+  }
+
+  return { items, maxPercent };
 }

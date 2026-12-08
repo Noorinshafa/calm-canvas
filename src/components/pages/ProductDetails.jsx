@@ -41,6 +41,7 @@ import "../../styles/seo-extras.css";
 import ProductCard from "../ui/ProductCard";
 import OptimizedImage from "../ui/OptimizedImage";
 import ShippingEstimate from "../ui/ShippingEstimate";
+import { FREE_SHIPPING } from "../../config/shipping.js";
 import ProductAccordions, { Section as AccordionSection } from "../ui/ProductAccordions";
 import { ProductPageSkeleton } from "../ui/Skeletons";
 import Breadcrumbs from "../common/Breadcrumbs";
@@ -1023,15 +1024,25 @@ function ProductDetails() {
   <h1>{productName}</h1>
 
   <p className="product-price">
-    {formatPrice(activePriceValue)}
+    <span className={tag?.type === "sale" ? "price-now price-now--sale" : "price-now"}>
+      {formatPrice(activePriceValue)}
+    </span>
     {tag?.wasPrice && (
       <s className="price-was">
         <span className="sr-only">Was </span>
         {formatPrice(tag.wasPrice)}
       </s>
     )}
-    {tag && <span className="sale-tag sale-tag--inline">{tag.label}</span>}
+    {tag && <span className={`sale-tag sale-tag--inline sale-tag--${tag.type}`}>{tag.label}</span>}
   </p>
+
+  {/* The real saving in money and when the offer ends, under the price. */}
+  {tag?.type === "sale" && (
+    <p className="product-saving">
+      <strong>Christmas Sale:</strong> you save{" "}
+      {formatPrice(tag.wasPrice - activePriceValue)} until 26 December
+    </p>
+  )}
 
   {!hasVariants ? (
 
@@ -1130,7 +1141,7 @@ function ProductDetails() {
   </li>
   <li>
     <FiGlobe aria-hidden="true" />
-    {["mugs", "sweatshirts"].includes(seo?.collection?.key) ? (
+    {FREE_SHIPPING.excludeCollections.includes(seo?.collection?.key) ? (
       <span>
         <strong>Ships to the US, UK, Canada &amp; Europe</strong>
         Shipping price shown before you pay

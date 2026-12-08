@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import useProducts from "../../hooks/useProducts";
+import { findCollectionForProduct } from "../../utils/seoShared.js";
+import { saleActive, saleSummary } from "../../content/sale.js";
 import "../../styles/hero.css";
 
 // Banner 1: real models (photos from the shop's Canva library) cut out of
@@ -39,12 +42,29 @@ function prefersReducedMotion() {
   );
 }
 
+const collectionKeyOf = (product) => findCollectionForProduct(product)?.key;
+
+// "Christmas Sale – up to N% off" above the first banner's heading, while the
+// sale runs. N is the biggest real saving among the products' sale tags
+// (src/content/sale.js), so it always matches what the cards show; until the
+// products have loaded, only "Christmas Sale" is shown.
+function useSaleBadge(festive) {
+  const { products } = useProducts();
+  return useMemo(() => {
+    if (!festive || !saleActive()) return null;
+    const { items, maxPercent } = saleSummary(products, collectionKeyOf);
+    if (products.length > 0 && items.length === 0) return null;
+    return { maxPercent };
+  }, [festive, products]);
+}
+
 // The text block of a banner. The first banner's heading is the page's main
 // heading (h1); the others are h2.
-function Copy({ level = 2, id, title, text, children, align = "left" }) {
+function Copy({ level = 2, id, title, text, children, align = "left", badge = null }) {
   const Heading = level === 1 ? "h1" : "h2";
   return (
     <div className={`hb-copy hb-copy--${align}`}>
+      {badge}
       <Heading id={id} className="hb-title">
         {title}
       </Heading>
@@ -54,7 +74,9 @@ function Copy({ level = 2, id, title, text, children, align = "left" }) {
   );
 }
 
-function ModelsBanner() {
+function ModelsBanner({ festive = false }) {
+  const sale = useSaleBadge(festive);
+
   return (
     <>
       <div className="hb-models" aria-hidden="true">
@@ -83,13 +105,27 @@ function ModelsBanner() {
         id="hero-title"
         title="Aesthetic Hoodies & Gifts Made From Original Art"
         text="Original artwork on cozy hoodies, sweatshirts, tees, mugs, tote bags and phone cases. Every piece is printed to order, just for you."
+        badge={
+          sale && (
+            <Link to="/sale" className="hb-sale">
+              Christmas Sale
+              {sale.maxPercent > 0 && <span>– up to {sale.maxPercent}% off</span>}
+            </Link>
+          )
+        }
       >
         <Link to="/collections" className="btn btn--primary">
           Shop the collection
         </Link>
-        <a href="#collections" className="btn btn--outline">
-          Shop by category
-        </a>
+        {sale ? (
+          <Link to="/sale" className="btn btn--outline">
+            Shop the sale
+          </Link>
+        ) : (
+          <a href="#collections" className="btn btn--outline">
+            Shop by category
+          </a>
+        )}
       </Copy>
     </>
   );
@@ -174,7 +210,7 @@ function HoodiesBanner() {
 // scripts/postbuild.mjs.
 function Hero({ festive = false }) {
   const banners = [
-    { key: "models", label: "Models", render: () => <ModelsBanner /> },
+    { key: "models", label: "Models", render: () => <ModelsBanner festive={festive} /> },
     festive
       ? { key: "christmas", label: "Christmas gifts", render: () => <ChristmasBanner /> }
       : { key: "tees", label: "Graphic tees", render: () => <TeesBanner /> },

@@ -14,9 +14,9 @@
 //
 // FREE US SHIPPING (owner's offer, 4 Dec 2026, FREE_SHIPPING in
 // src/config/shipping.js): for US addresses the customer pays no shipping,
-// except for mugs and sweatshirts (FREE_SHIPPING.excludeCollections). If the
+// except for mugs, sweatshirts and hoodies (FREE_SHIPPING.excludeCollections). If the
 // cart has those and other items, the customer pays only what Printify
-// charges to ship the mugs and sweatshirts on their own. Printify still
+// charges to ship those items on their own. Printify still
 // bills the shop its normal shipping for the whole order; each option keeps
 // that amount as `printifyCents` (used only to check the order afterwards).
 // Whether an item is left out (a mug or a sweatshirt) is decided here from Printify's own product data
@@ -65,7 +65,7 @@ function cacheSet(key, options) {
 // Returns { countryCode, options: [{ key, methodId, label, cents,
 // printifyCents, freeShipping }] }: `cents` is what the customer pays,
 // `printifyCents` what Printify charges the shop, and `freeShipping` is
-// "all", "partial" (only the mugs and sweatshirts are charged) or "none".
+// "all", "partial" (only the left-out items are charged) or "none".
 export async function quoteShipping({ lines, country }) {
   const countryCode = countryCodeFor(country);
 

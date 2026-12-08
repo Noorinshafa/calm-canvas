@@ -116,12 +116,14 @@ function ProductCard({
               onLoad={() => setModelReady(true)}
             />
           )}
-          {tag && <span className="sale-tag">{tag.label}</span>}
+          {tag && <span className={`sale-tag sale-tag--${tag.type}`}>{tag.label}</span>}
         </span>
         <span className="pcard-body">
           <h3 className="pcard-name">{name}</h3>
           <span className="pcard-price">
-            {price}
+            <span className={tag?.type === "sale" ? "price-now price-now--sale" : "price-now"}>
+              {price}
+            </span>
             {tag?.wasPrice && (
               <s className="price-was">
                 <span className="sr-only">Was </span>

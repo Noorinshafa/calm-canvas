@@ -1,11 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ProductCard from "../ui/ProductCard";
+import SaleStrip from "../ui/SaleStrip";
 import OptimizedImage from "../ui/OptimizedImage";
 import { ProductGridSkeleton } from "../ui/Skeletons";
 import Breadcrumbs from "./Breadcrumbs";
 import { COLLECTIONS } from "../../config/site.js";
-import { cleanProductName, productInCollection } from "../../utils/seoShared.js";
+import {
+  cleanProductName,
+  findCollectionForProduct,
+  productInCollection,
+} from "../../utils/seoShared.js";
 import "../../styles/shoppage.css";
 
 // Small banner photos (360px, about 8 KB each): four per collection, taken
@@ -29,6 +34,12 @@ const PRICE_RANGES = [
   { id: "40-60", label: "$40 – $60", test: (v) => v >= 40 && v < 60 },
   { id: "o60", label: "Over $60", test: (v) => v >= 60 },
 ];
+
+// With "All" categories chosen on a page that mixes categories, products are
+// shown in one section per category, this many each (two rows of 4; tablets
+// and phones show fewer, see .shop-section in shoppage.css), with a "See all"
+// button whenever a phone would not show them all.
+const SECTION_SIZE = 8;
 
 const SORTS = [
   { id: "featured", label: "Featured" },
@@ -130,6 +141,7 @@ function ShopPage({
   currentCollection = null,
   emptyNote,
   children,
+  showSaleStrip = true,
 }) {
   const [category, setCategory] = useState("all");
   const [price, setPrice] = useState("all");
@@ -168,6 +180,31 @@ function ShopPage({
     return list;
   }, [products, currentCollection, category, price, sort]);
 
+  // One section per category (Hoodies, Mugs, ...) when the page mixes
+  // categories and "All" is chosen; null means one plain grid.
+  const sections = useMemo(() => {
+    if (currentCollection || category !== "all") return null;
+    const list = COLLECTIONS.map((collection) => ({
+      key: collection.key,
+      title: collection.nav,
+      items: visible.filter(
+        (product) => findCollectionForProduct(product)?.key === collection.key
+      ),
+    }));
+    const other = visible.filter((product) => !findCollectionForProduct(product));
+    if (other.length) list.push({ key: "", title: "More", items: other });
+    const filled = list.filter((section) => section.items.length > 0);
+    return filled.length > 1 ? filled : null;
+  }, [visible, currentCollection, category]);
+
+  const toolbarRef = useRef(null);
+
+  // "See all": show just that category, from the top of the products.
+  function showCategory(key) {
+    setCategory(key);
+    toolbarRef.current?.scrollIntoView({ block: "start" });
+  }
+
   const filtersActive = category !== "all" || price !== "all";
 
   function clearFilters() {
@@ -202,7 +239,9 @@ function ShopPage({
       />
 
       <div className="shop-layout">
-        <div className="shop-toolbar">
+        {showSaleStrip && <SaleStrip pageProducts={products} />}
+
+        <div className="shop-toolbar" ref={toolbarRef}>
           <p className="shop-showing" aria-live="polite">
             {loading
               ? "Loading products…"
@@ -278,6 +317,38 @@ function ShopPage({
               Clear filters
             </button>
           </p>
+        ) : sections ? (
+          <div className="shop-sections">
+            {sections.map((section, sectionIndex) => (
+              <section
+                key={section.key || "more"}
+                className="shop-section"
+                aria-labelledby={`shop-sec-${section.key || "more"}`}
+              >
+                <div className="shop-section-head">
+                  <h2 id={`shop-sec-${section.key || "more"}`}>{section.title}</h2>
+                  {section.key && section.items.length > 4 && (
+                    <button
+                      type="button"
+                      className="shop-section-all"
+                      onClick={() => showCategory(section.key)}
+                    >
+                      See all {section.items.length}
+                    </button>
+                  )}
+                </div>
+                <div className="shop-grid">
+                  {section.items.slice(0, SECTION_SIZE).map((product, index) => (
+                    <ProductCard
+                      key={product.id}
+                      {...product}
+                      priority={sectionIndex === 0 && index < 4}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
         ) : (
           <div className="shop-grid">
             {visible.map((product, index) => (

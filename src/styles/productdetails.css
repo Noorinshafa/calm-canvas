@@ -1031,6 +1031,23 @@
     font-family:var(--f-sans);
 }
 
+/* "Christmas Sale: you save $9.00 until 26 December", right under the price
+   (the price line keeps its usual space below; this line takes it over). */
+.product-info p.product-price:has(+ .product-saving){
+    margin-bottom:6px;
+}
+
+.product-info .product-saving{
+    margin:0 0 30px;
+    color:#7A1F29;
+    font-size:14px;
+    line-height:1.6;
+}
+
+.product-info .product-saving strong{
+    color:#A8323F;
+}
+
 .add-cart-btn,
 .buy-now-btn{
     height:54px;

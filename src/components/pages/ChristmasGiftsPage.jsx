@@ -4,6 +4,7 @@ import useProducts from "../../hooks/useProducts";
 import useSEO from "../../hooks/useSEO";
 import Breadcrumbs from "../common/Breadcrumbs";
 import ChristmasGrid from "../sections/ChristmasGrid";
+import SaleStrip from "../ui/SaleStrip";
 import { ProductGridSkeleton } from "../ui/Skeletons";
 import { breadcrumbJsonLd, collectionJsonLd } from "../../utils/seoShared.js";
 import {
@@ -30,6 +31,7 @@ function ChristmasGiftsPage() {
   const { products, loading, error } = useProducts();
 
   const picks = useMemo(() => resolvePicks(products), [products]);
+  const pickProducts = useMemo(() => picks.map((entry) => entry.product), [picks]);
 
   const jsonLd = useMemo(
     () => [
@@ -66,6 +68,8 @@ function ChristmasGiftsPage() {
       </div>
 
       <div className="xmas-grid-wrap">
+        <SaleStrip pageProducts={pickProducts} />
+
         {loading && <ProductGridSkeleton count={8} className="xmas-grid" />}
 
         {!loading && error && (
@@ -81,7 +85,7 @@ function ChristmasGiftsPage() {
           </p>
         )}
 
-        {!loading && !error && picks.length > 0 && <ChristmasGrid picks={picks} />}
+        {!loading && !error && picks.length > 0 && <ChristmasGrid picks={picks} grouped />}
       </div>
 
       <div className="xmas-guide">

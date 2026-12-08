@@ -25,8 +25,13 @@ import "./styles/global.css";
 import "./styles/theme.css";
 import App from "./App";
 import { initAnalytics } from "./utils/analytics";
+import { christmasThemeActive } from "./content/christmas.js";
 
 initAnalytics();
+
+// The Christmas look (small festive touches in the CSS, under html.is-festive)
+// is on from 1 November to 26 December only, in the visitor's own time zone.
+if (christmasThemeActive()) document.documentElement.classList.add("is-festive");
 
 createRoot(document.getElementById("root")).render(
 
@@ -49,4 +54,4 @@ createRoot(document.getElementById("root")).render(
 
 </StrictMode>
 
-);
+);

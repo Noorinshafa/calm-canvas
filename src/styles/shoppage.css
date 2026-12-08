@@ -177,6 +177,74 @@
     gap:40px 20px;
 }
 
+/* Category sections ("All" chosen on a page that mixes categories). */
+.shop-toolbar{ scroll-margin-top:16px; }
+
+/* (theme.css gives every <section> 110px of padding; not wanted here.) */
+.shop-section{ padding:0; }
+
+.shop-section + .shop-section{
+    margin-top:64px;
+}
+
+.shop-section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    margin:0 0 20px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--s-line);
+}
+
+.shop-section-head h2{
+    margin:0;
+    padding:0;
+    font-family:"Cormorant Garamond", Georgia, serif;
+    font-weight:600;
+    font-size:clamp(1.6rem, 2.6vw, 2.1rem);
+    line-height:1.15;
+    color:#111111;
+    text-align:left;
+}
+
+/* Two full rows per section on every screen: 4 across on computers, 3 on
+   tablets, 2 on phones; the rest is behind "See all". */
+.shop-section .shop-grid{
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width:1199px){
+    .shop-section .shop-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .shop-section .shop-grid > :nth-child(n+7){ display:none; }
+}
+
+@media (max-width:760px){
+    .shop-section .shop-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .shop-section .shop-grid > :nth-child(n+5){ display:none; }
+}
+
+.shop-section-all{
+    flex:none;
+    padding:6px 0;
+    border:0;
+    background:none;
+    font-family:"Manrope", sans-serif;
+    font-weight:700;
+    font-size:.9rem;
+    color:#111111;
+    text-decoration:underline;
+    text-underline-offset:4px;
+    cursor:pointer;
+}
+
+.shop-section-all:hover{ color:var(--s-forest); }
+
+.shop-section-all:focus-visible{
+    outline:3px solid var(--s-rose);
+    outline-offset:2px;
+}
+
 .shop-empty{
     padding:40px 24px;
     border-radius:18px;

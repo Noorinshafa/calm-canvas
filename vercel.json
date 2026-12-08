@@ -314,6 +314,10 @@
       "destination": "/app.html"
     },
     {
+      "source": "/sale",
+      "destination": "/app.html"
+    },
+    {
       "source": "/dog-lover-gifts",
       "destination": "/app.html"
     },
@@ -446,6 +450,15 @@
     },
     {
       "source": "/checkout",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/sale",
       "headers": [
         {
           "key": "X-Robots-Tag",

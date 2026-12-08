@@ -85,6 +85,45 @@
     color:var(--c-charcoal);
 }
 
+/* "Christmas Sale – up to N% off" above the first banner's heading
+   (only while the sale runs; see useSaleBadge in Hero.jsx). */
+.hb-sale{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    margin:0 0 18px;
+    padding:7px 14px 7px 12px;
+    border-radius:999px;
+    background:#A8323F;
+    color:#FFFFFF;
+    font-family:var(--f-sans);
+    font-size:.86rem;
+    font-weight:800;
+    letter-spacing:.02em;
+    text-decoration:none;
+    box-shadow:0 6px 16px rgba(168,50,63,.28);
+    transition:background-color .2s ease;
+}
+
+.hb-sale::before{
+    content:"";
+    width:15px;
+    height:15px;
+    flex:none;
+    background:currentColor;
+    -webkit-mask:var(--snowflake) center / contain no-repeat;
+    mask:var(--snowflake) center / contain no-repeat;
+}
+
+.hb-sale span{ font-weight:700; }
+
+.hb-sale:hover{ background:#8E2633; }
+
+.hb-sale:focus-visible{
+    outline:3px solid var(--c-forest);
+    outline-offset:3px;
+}
+
 .hb-text{
     margin:18px 0 28px;
     max-width:40ch;

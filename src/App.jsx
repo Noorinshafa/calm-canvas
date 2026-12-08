@@ -36,6 +36,7 @@ const NotFound = lazy(() => import("./components/pages/NotFound"));
 const BlogIndex = lazy(() => import("./components/pages/BlogIndex"));
 const BlogPost = lazy(() => import("./components/pages/BlogPost"));
 const ChristmasGiftsPage = lazy(() => import("./components/pages/ChristmasGiftsPage"));
+const SalePage = lazy(() => import("./components/pages/SalePage"));
 const ThemeView = lazy(() => import("./components/common/ThemeView"));
 
 const CollectionPage = lazy(() => import("./components/common/CollectionPage"));
@@ -53,6 +54,7 @@ import "./styles/hero.css";
 import "./App.css";
 import "./styles/home.css";
 import "./styles/christmas-home.css";
+import "./styles/festive.css";
 
 function Home() {
   // No overrides -- resets title/description/canonical/OG back to the site
@@ -215,6 +217,12 @@ function App() {
         <Route
           path="/gifts"
           element={<ThemeView themeKey="gifts" />}
+        />
+
+        {/* Christmas sale: real reductions only (src/content/sale.js) */}
+        <Route
+          path="/sale"
+          element={<SalePage />}
         />
 
 

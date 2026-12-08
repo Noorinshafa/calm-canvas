@@ -375,3 +375,41 @@ select:focus-visible,
     .sale-tag{ top:8px; right:8px; padding:3px 8px; font-size:.66rem; }
     .sale-tag--inline{ font-size:.75rem; }
 }
+
+/* Kinds of tag: a real saving is solid red; "Special Price" (no saving
+   claimed) is solid forest green, so the two are never confused. */
+.sale-tag--sale{ background:#A8323F; color:#FFFFFF; }
+.sale-tag--special{ background:var(--c-forest); color:#FFFFFF; box-shadow:none; }
+
+/* The price itself turns red when it is a sale price (next to the old
+   price, crossed out). */
+.price-now--sale{
+    color:#A8323F;
+    font-weight:700;
+}
+
+/* Product page: the saving in money, under the price. */
+.product-saving{
+    margin:6px 0 0;
+    color:#7A1F29;
+    font-size:.92rem;
+    line-height:1.5;
+}
+
+/* Christmas look (html.is-festive, 1 Nov to 26 Dec): a small white
+   snowflake in front of the sale tag text. Drawn with CSS, no image file. */
+.is-festive .sale-tag--sale::before{
+    content:"";
+    display:inline-block;
+    width:.95em;
+    height:.95em;
+    margin:-2px 4px 0 0;
+    vertical-align:middle;
+    background:currentColor;
+    -webkit-mask:var(--snowflake) center / contain no-repeat;
+    mask:var(--snowflake) center / contain no-repeat;
+}
+
+:root{
+    --snowflake:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M2.8 9.6l3.4.9-.9 3.4M21.2 14.4l-3.4-.9.9-3.4M2.8 14.4l3.4-.9-.9-3.4M21.2 9.6l-3.4.9.9 3.4'/%3E%3C/svg%3E");
+}

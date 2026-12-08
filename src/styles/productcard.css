@@ -79,20 +79,24 @@
     opacity:1;
 }
 
-/* Price tags on cards: a small white label, top left. */
+/* Price tags on cards: a solid label, top left, big enough to notice at a
+   glance (red for a real saving, green for "Special Price"; see global.css). */
 .pcard .sale-tag{
     top:10px;
     left:10px;
     right:auto;
-    padding:4px 8px;
-    border-radius:2px;
-    background:var(--c-white);
-    color:var(--c-error);
+    padding:5px 10px;
+    border-radius:4px;
     font-family:var(--f-sans);
-    font-size:.7rem;
-    font-weight:700;
-    letter-spacing:.02em;
-    box-shadow:none;
+    font-size:.76rem;
+    font-weight:800;
+    letter-spacing:.03em;
+    box-shadow:0 2px 6px rgba(17,17,17,.12);
+    /* A long label ("Special Christmas Offer") wraps rather than running
+       past the photo on narrow phones. */
+    max-width:calc(100% - 20px);
+    white-space:normal;
+    line-height:1.25;
 }
 
 /*---------- name and price ----------*/
@@ -139,7 +143,7 @@
     .pcard-body{ padding:10px 0 2px; gap:4px; }
     .pcard-name{ font-size:.84rem; }
     .pcard-price{ font-size:.88rem; }
-    .pcard .sale-tag{ top:8px; left:8px; padding:3px 6px; font-size:.64rem; }
+    .pcard .sale-tag{ top:8px; left:8px; padding:4px 7px; font-size:.68rem; max-width:calc(100% - 16px); }
 }
 
 @media (prefers-reduced-motion: reduce){
