@@ -42,9 +42,10 @@ export const WAS_PRICE = 60;
 // Last day of the sale (inclusive, the visitor's own time zone).
 const SALE_ENDS = new Date(2026, 11, 26, 23, 59, 59); // 26 December 2026
 
-// The sweatshirts the owner confirmed were listed at $60. "Fall Leaves and
-// Mushrooms" (68a8925e689ce577fb0a0c85) was confirmed too, but it has since
-// been replaced by a different design ("Memory Graphic"), so it is left out.
+// The sweatshirts the owner confirmed were listed at $60. The listing
+// 68a8925e689ce577fb0a0c85 was confirmed as "Fall Leaves and Mushrooms"; its
+// artwork has since changed ("Memory Graphic"), but it is the same listing,
+// garment and regular price, so it keeps the sale (owner's request, 9 Dec).
 export const SALE_IDS = new Set([
   "6af86ae6f82bf2acb409bc08", // Ugly Christmas Sweater Sweatshirt
   "6adcfa25a01c71b40b093595", // Botanical Bloom Floral Crewneck Sweatshirt
@@ -53,6 +54,7 @@ export const SALE_IDS = new Set([
   "6a838bf0eccf2edda50667a1", // Vintage Cat with Glasses Sweatshirt
   "6a803a2d544d1332da0ca945", // You Are So BOOtiful Skeleton Sweatshirt
   "6a8043c86b09edaab404ff2a", // Do You Believe in Humans? Ghost Duo Sweatshirt
+  "68a8925e689ce577fb0a0c85", // Memory Graphic Sweatshirt (was Fall Leaves and Mushrooms)
 ]);
 
 // Smallest saving worth a tag.
@@ -105,8 +107,9 @@ export const PRICE_DROPS = new Map([
   // Sweatshirts (prices lowered on 8 Dec 2026; their short-lived higher
   // prices of 4 Dec are NOT used as the previous price). Left out: the 8
   // Christmas sweatshirts (they have the $60 sale above), the ones whose
-  // price did not drop by MIN_PERCENT, and two whose design was replaced
-  // (Believe Typography, Memory Graphic).
+  // price did not drop by MIN_PERCENT. Believe Typography is the listing that
+  // was "Ghost and Vampire Window" ($50.13 on 30 Nov); same listing and
+  // garment, new artwork.
   ["6a83925141def4ea4e01d50a", 50.99], // Ghosts at the Window Sweatshirt
   ["6ab695c564a7a404040564d3", 45.78], // Mona Lisa Portrait Sweatshirt
   ["6a887b180bb8aed7d50dcf95", 40.78], // Watercolor Samurai Illustration Sweatshirt
@@ -124,6 +127,7 @@ export const PRICE_DROPS = new Map([
   ["6a83908feccf2edda5066beb", 50.2], // Cute Ghost Duo Halloween Sweatshirt
   ["6a848d6c54baac2309065208", 50.07], // Don't Stop, Stay Proud Sweatshirt
   ["6a67d7b17c9666b6bb0ec923", 45.99], // Black Spider Graphic Sweatshirt
+  ["6a8394918a57c4820d0af637", 50.13], // Believe Typography Sweatshirt
   // Tote bags
   ["6a72491f61fa4a6c1c076111", 42.63], // Pink Blossoms All-Over Print Tote Bag
   // T-shirts
@@ -174,6 +178,14 @@ export function priceDropInfo(id, price, now = new Date()) {
 const SPECIAL_COLLECTION = "sweatshirts";
 const SPECIAL_MAX = 50;
 
+// Other products that show "Special Price" (no earlier price or percentage
+// is claimed): hoodies at $46.39 whose price did not really drop, so they
+// cannot honestly show "16% OFF" like the others at that price (9 Dec 2026).
+const SPECIAL_IDS = new Set([
+  "6b03363ed0494fc130011b37", // Floral Love Graphic Hoodie
+  "6ade114f9760402ba10b2058", // Christmas Gnome Trio Hoodie
+]);
+
 // { wasPrice, percent } for a product on sale at `price` (a number, in
 // dollars), or null when it is not on sale, the sale is over, or the price is
 // not below the previous price (e.g. a larger size that costs more).
@@ -220,6 +232,9 @@ export function priceTag(slug, price, collectionKey, { id = "", now = new Date()
   }
 
   const value = Number(price);
+  if (id && SPECIAL_IDS.has(String(id)) && now <= SALE_ENDS) {
+    return { type: "special", label: "Special Price" };
+  }
   if (
     collectionKey === SPECIAL_COLLECTION &&
     Number.isFinite(value) &&

@@ -780,10 +780,14 @@ async function prerender() {
   });
 
   // ---- Pages that must never be indexed (shell only) ----
+  // Every address needs its own file here: Vercel does not fall back to
+  // app.html for addresses without one (checked 9 Dec 2026), so a route
+  // missing from this script shows the 404 page when opened directly.
   for (const [pagePath, name] of [
     ["/cart", "Cart"],
     ["/checkout", "Checkout"],
     ["/order-success", "Order Confirmed"],
+    ["/sale", "Christmas Sale"],
   ]) {
     pages.push({
       path: pagePath,
