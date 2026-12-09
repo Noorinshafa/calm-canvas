@@ -413,4 +413,16 @@
     font-size:2.5rem;
 
     color:#111111;
-}
+}
+
+/* Small phones: less padding inside the two white panels, so long field
+   names such as "Apt, Suite, etc. (Optional)" fit on one line. */
+@media(max-width:480px){
+
+.checkout-left,
+.checkout-right{
+
+    padding:28px 20px;
+}
+
+}

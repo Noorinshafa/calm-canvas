@@ -403,7 +403,7 @@ function Checkout() {
           <input
             id="address2"
             name="address2"
-            placeholder="Apartment, Suite, etc. (Optional)"
+            placeholder="Apt, Suite, etc. (Optional)"
             value={formData.address2}
             onChange={handleChange}
             autoComplete="address-line2"
