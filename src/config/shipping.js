@@ -27,20 +27,22 @@ export const SHIPPING_METHODS = [
 export const PRINT_TIME_TEXT = "2–7 business days";
 
 // Free shipping offer (owner's decision, 4 December 2026; sweatshirts left
-// out on 8 December, hoodies on 9 December 2026): US addresses pay no
-// shipping on T-shirts, tote and weekender bags and phone cases. Mugs,
-// sweatshirts and hoodies pay normal shipping; in a US cart that mixes them
-// with free items, the customer pays only the shipping for those items. Applied on the server in
-// api/_lib/shipping.js (the price the customer pays and the price shown come
-// from there); the wording on the site uses FREE_SHIPPING_TEXT. To end the
-// offer, set countryCode to "" (and update the wording that uses it).
+// out on 8 December; hoodies, bags and phone cases on 9 December 2026): US
+// addresses pay no shipping on T-shirts. Everything else pays normal
+// shipping; in a US cart that mixes T-shirts with other items, the customer
+// pays only the shipping for the other items (never more than Printify
+// charges for the whole order). Applied
+// on the server in api/_lib/shipping.js (the price the customer pays and the
+// price shown come from there); the wording on the site uses
+// FREE_SHIPPING_TEXT. To end the offer, set countryCode to "" (and update
+// the wording that uses it).
 export const FREE_SHIPPING = {
   countryCode: "US",
-  excludeCollections: ["mugs", "sweatshirts", "hoodies"],
+  excludeCollections: ["mugs", "sweatshirts", "hoodies", "totebags", "phonecases"],
 };
 
 export const FREE_SHIPPING_TEXT =
-  "Free US shipping on T-shirts, tote bags and phone cases";
+  "Free US shipping on T-shirts";
 
 // Delivery estimates from Printify's Help Center ("What are Printify's
 // shipping options?"). They count from when the order leaves production and

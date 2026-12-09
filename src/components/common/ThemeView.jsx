@@ -50,6 +50,9 @@ function ThemeView({ themeKey }) {
       title={theme.h1}
       subtitle={theme.tagline}
       products={items}
+      // The Gifts page holds every tote bag, phone case and mug, so its
+      // sections can open the full category pages.
+      sectionLinks={theme.key === "gifts"}
       loading={loading}
       error={error}
       emptyNote={

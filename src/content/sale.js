@@ -62,18 +62,34 @@ const MIN_PERCENT = 5;
 
 // Product id -> previous price in dollars (see "Price drops" above).
 export const PRICE_DROPS = new Map([
-  // Phone cases
-  ["6a89ba2c484994129f03c031", 30.99], // Pink Watercolor Floral Tough Phone Case
-  ["6a89b5d0b28bfd90fd000c59", 30.99], // Autumn Pumpkin Patch Phone Case
-  ["6a8997fc6c33d751760708a4", 30.99], // Blue Watercolor Floral Phone Case
-  ["6a89971b7d03cca2e4068f24", 30.99], // Vintage Pink Car on Coastal Road Phone Case
-  ["6a8994ae6c33d75176070646", 30.99], // Colorful Gemstone Pattern Phone Case
-  ["6a88decfdfc5e4a6b9075485", 30.99], // Mint Ribbon Bow Phone Case
-  ["6a80e800ec7356aec308def1", 30.99], // Black Spider and Web Phone Case
-  ["6a88dd8fb920c1dbda0e3e92", 30.99], // Floral Protective Phone Case
-  ["6a888966a9520d71fa0e90a1", 30.99], // Sunflower Field Tough Phone Case
-  ["6a80e43e510b14394902935b", 33.99], // Black and White Bat Pattern Phone Case
-  ["6a80e1b29a12f41c460bc788", 33.99], // Red Glitter Drip Phone Case
+  // Phone cases (prices lowered again on 9 Dec 2026). Same rule as the
+  // hoodies and bags: the previous price is the LOWEST price seen since
+  // 30 Nov (30 Nov, 4 Dec and 9 Dec checks). No tag for cases now at or
+  // above that price, or less than MIN_PERCENT below it: Pink Strawberry
+  // Daisy, Purple Lavender, Pink Tulip Bouquet, Watercolor Butterflies
+  // Magnetic, Vintage Floral Mandala, Black Dog Face, Haunted House,
+  // Crowned Skull, Pink Tulips Watercolor.
+  ["6a80e732ec7356aec308de79", 29.99], // autumn-maple-leaves-phone-case
+  ["6a89b5d0b28bfd90fd000c59", 28.25], // autumn-pumpkin-patch-phone-case
+  ["6a80e38f8646a44df20891b5", 30.99], // autumn-pumpkins-and-daisies-phone-case
+  ["6a80e43e510b14394902935b", 29.99], // black-and-white-bat-pattern-phone-case
+  ["6a80e9d8324694249300920a", 22.82], // black-floral-vine-pattern-impact-resis
+  ["6a80e800ec7356aec308def1", 28.25], // black-spider-and-web-phone-case
+  ["6a8997fc6c33d751760708a4", 28.25], // blue-watercolor-floral-phone-case
+  ["6a80e8a47877c14b58039012", 30.99], // boo-halloween-ghost-pumpkin-phone-case
+  ["6a8994ae6c33d75176070646", 28.25], // colorful-gemstone-pattern-phone-case
+  ["6a88dd8fb920c1dbda0e3e92", 28.99], // floral-protective-phone-case
+  ["6a88decfdfc5e4a6b9075485", 28.25], // mint-ribbon-bow-phone-case
+  ["688b1fbd0c944a87a0050406", 25.99], // mustard-yellow-sport-motorcycle-tough-
+  ["6a80e69aec7356aec308de16", 29.99], // pastel-alcohol-ink-art-phone-case
+  ["688a2611a68dbed5830fde8a", 23.25], // pastel-watercolor-floral-tough-phone-c
+  ["6a8995f47d03cca2e4068e64", 22.99], // pink-cherry-blossom-tree-phone-case
+  ["6a89ba2c484994129f03c031", 28.25], // pink-watercolor-floral-tough-phone-cas
+  ["6a80e1b29a12f41c460bc788", 29.99], // red-glitter-drip-phone-case
+  ["6a88d93db01e727a0f032f33", 30.99], // romantic-couple-holding-hands-magnetic
+  ["6a888966a9520d71fa0e90a1", 29.25], // sunflower-field-tough-phone-case
+  ["6a80e5112bfafb4db404be91", 29.99], // tough-dog-artwork-protective-case
+  ["6a89971b7d03cca2e4068f24", 28.25], // vintage-pink-car-on-coastal-road-phone
   // Hoodies (prices lowered again on 9 Dec 2026). Each previous price is the
   // LOWEST price the hoodie was seen selling at on this site since 30 Nov
   // (30 Nov, 4 Dec and 8 Dec checks): e.g. the all-over-print hoodies sold
@@ -128,8 +144,15 @@ export const PRICE_DROPS = new Map([
   ["6a848d6c54baac2309065208", 50.07], // Don't Stop, Stay Proud Sweatshirt
   ["6a67d7b17c9666b6bb0ec923", 45.99], // Black Spider Graphic Sweatshirt
   ["6a8394918a57c4820d0af637", 50.13], // Believe Typography Sweatshirt
-  // Tote bags
-  ["6a72491f61fa4a6c1c076111", 42.63], // Pink Blossoms All-Over Print Tote Bag
+  // Tote bags (prices lowered again on 9 Dec 2026). As for hoodies, each
+  // previous price is the LOWEST price seen since 30 Nov (30 Nov, 4 Dec and
+  // 8-9 Dec checks). Totes now at or above that price get no tag: Plaid Bow,
+  // Rustic Fall, Autumn Pumpkin Floral, Thanksgiving Harvest, Botanical; the
+  // Yellow Wildflower, Vintage Butterflies, Orange Leaf and Cute Skull totes
+  // dropped by less than MIN_PERCENT.
+  ["6a72491f61fa4a6c1c076111", 30.83], // Pink Blossoms All-Over Print Tote Bag
+  ["6a834995b6a28817990062f2", 28.63], // Schnauzer Pattern Tote Bag
+  ["6a8347dbcbd26c16d5016008", 28.63], // Autumn Pumpkin Wreath Tote Bag
   // T-shirts
   ["6a8a115b3ca68b402a0fd9e7", 30.83], // Gothic Rock Skull T-Shirt
   ["6a9dbffe7f05b87d4e078ede", 30.13], // Japanese Hairpin Woman Graphic Tee
@@ -137,9 +160,21 @@ export const PRICE_DROPS = new Map([
   ["6a8a151333aae0b9f70dcdca", 30.47], // Horror Skull Graphic T-Shirt
   ["6a9d49d9909caf83240ddf8f", 30.33], // Red-Eyed Pitbull Illustration T-Shirt
   ["6a9dc80cc46cb584ca0d1c5f", 30.99], // Romantic Couple Graphic Tee
-  // Weekender bags
-  ["6a88ac7ed0d27ba8d9055cfb", 60.68], // Vintage Persian Rug Pattern Weekender Bag
-  ["6a88a9318fa6d8bef70aadf6", 60.68], // Pink Wildflower Meadow Weekender Bag
+  // Weekender bags (same rule; lowered again on 9 Dec 2026). No tag:
+  // Autumn Theme Thanksgiving (now above its 30 Nov price) and Emerald Green
+  // (same price).
+  ["6a88ac7ed0d27ba8d9055cfb", 52.68], // Vintage Persian Rug Pattern Weekender Bag
+  ["6a88a9318fa6d8bef70aadf6", 56.68], // Pink Wildflower Meadow Weekender Bag
+  ["6a80ebded0972160f107a6e2", 51.68], // Pink Watercolor Floral Travel Weekender Bag
+  ["6a80eb74c30f5740040cce9f", 51.68], // Yellow Sunflower Pattern Weekender Bag
+  ["6a97273f5aee31114905b88f", 52.72], // Watercolor Abstract Floral Weekender Bag
+  ["6a97239837981fb1f80eff38", 50.72], // Blue Floral Watercolor Weekender Bag
+  ["6a9721dd37981fb1f80efd06", 52.72], // Blue Floral Poppy Illustration Weekender Bag
+  ["6a971e88c522c385e7047593", 52.72], // Teal Floral Illustration Weekender Bag
+  ["6a971d1accd0b7756c03677e", 52.72], // Red Black Stripe Floral Pattern Weekender Bag
+  ["6a971858e030ae64c00a0f24", 52.72], // Gold Glitter Wave Weekender Bag
+  ["6a9714b07e59fdd12e020eff", 52.72], // Red Rose Pattern Weekender Bag
+  ["6a80eccac9ee4a94a50cd80c", 51.68], // Teal Floral Pattern Weekender Bag
 ]);
 
 // From this price up, a price drop is shown in dollars ("$10 OFF").

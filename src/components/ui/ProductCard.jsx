@@ -1,5 +1,5 @@
 import "../../styles/productcard.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   productPath,
@@ -22,6 +22,25 @@ function canHover() {
   return typeof window !== "undefined" && window.matchMedia?.("(hover: hover)").matches;
 }
 
+// Runs `callback` once the page has finished loading and the browser is idle,
+// so the hover photos never compete with the photos a visitor sees first.
+// Returns a function that cancels it.
+function whenPageIdle(callback) {
+  let idleId;
+  let timerId;
+  const schedule = () => {
+    if (window.requestIdleCallback) idleId = window.requestIdleCallback(callback, { timeout: 2000 });
+    else timerId = window.setTimeout(callback, 200);
+  };
+  if (document.readyState === "complete") schedule();
+  else window.addEventListener("load", schedule, { once: true });
+  return () => {
+    window.removeEventListener("load", schedule);
+    if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+    if (timerId !== undefined) window.clearTimeout(timerId);
+  };
+}
+
 // A grid that lays its cards out differently from the shop grids (for example
 // "You may also like" on a product page) passes its own `sizes` and `widths`.
 // If `sizes` says the photo is smaller than it really is, the browser
@@ -33,8 +52,14 @@ function canHover() {
 // background. Otherwise the product's main photo fills the field as before.
 // On computers, pointing at the card fades in the back of the product
 // (backImage, e.g. the back of a hoodie), or a photo of a real model wearing
-// it (modelImage) when there is no back photo. It is only downloaded the
-// first time.
+// it (modelImage) when there is no back photo. So that it appears at once,
+// the hover photo is added (hidden) after the page has loaded, and the browser
+// downloads it at low priority as the card comes near the screen (lazy
+// loading). Pointing at a card before then starts it straight away. Phones
+// and tablets without a mouse never download it. The hover photo is Printify's
+// own file (about 50 KB), not a resized copy from Vercel's image service: the
+// plan's monthly allowance of new resized copies is kept for the photos
+// visitors see first and the main photos Google reads (src/utils/imageUrl.js).
 //
 // There are no type, "bestseller" or rating labels on the photo. A
 // "% OFF" tag appears only for real price reductions, and low-priced
@@ -71,6 +96,11 @@ function ProductCard({
   const hoverImage = backImage || modelImage;
   const hoverIsBack = Boolean(backImage);
 
+  useEffect(() => {
+    if (!hoverImage || !canHover()) return undefined;
+    return whenPageIdle(() => setWantModel(true));
+  }, [hoverImage]);
+
   function loadModel() {
     if (hoverImage && !wantModel && canHover()) setWantModel(true);
   }
@@ -105,14 +135,15 @@ function ProductCard({
             />
           )}
           {wantModel && (
-            <OptimizedImage
+            <img
               className={`pcard-img pcard-img--model${hoverIsBack ? " pcard-img--back" : ""}`}
               src={hoverImage}
               alt=""
-              widths={widths}
-              sizes={sizes}
               width="600"
               height="600"
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
               onLoad={() => setModelReady(true)}
             />
           )}

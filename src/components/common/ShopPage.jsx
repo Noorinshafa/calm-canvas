@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ProductCard from "../ui/ProductCard";
 import SaleStrip from "../ui/SaleStrip";
 import OptimizedImage from "../ui/OptimizedImage";
@@ -130,6 +130,10 @@ function BackToTop() {
 //   allProducts     every product (for the category counts on collection pages)
 //   currentCollection  collection key on a collection page: choosing another
 //                   category then opens that collection page instead of filtering
+//   sectionLinks    with "All" chosen, each category section's heading and
+//                   "See all" open that category's page (/hoodies, ...)
+//                   instead of filtering here. For pages whose sections hold
+//                   the whole category (All Products, Gifts).
 function ShopPage({
   crumbs,
   title,
@@ -142,6 +146,7 @@ function ShopPage({
   emptyNote,
   children,
   showSaleStrip = true,
+  sectionLinks = false,
 }) {
   const [category, setCategory] = useState("all");
   const [price, setPrice] = useState("all");
@@ -187,6 +192,7 @@ function ShopPage({
     const list = COLLECTIONS.map((collection) => ({
       key: collection.key,
       title: collection.nav,
+      path: collection.path,
       items: visible.filter(
         (product) => findCollectionForProduct(product)?.key === collection.key
       ),
@@ -326,16 +332,31 @@ function ShopPage({
                 aria-labelledby={`shop-sec-${section.key || "more"}`}
               >
                 <div className="shop-section-head">
-                  <h2 id={`shop-sec-${section.key || "more"}`}>{section.title}</h2>
-                  {section.key && section.items.length > 4 && (
-                    <button
-                      type="button"
-                      className="shop-section-all"
-                      onClick={() => showCategory(section.key)}
-                    >
-                      See all {section.items.length}
-                    </button>
-                  )}
+                  <h2 id={`shop-sec-${section.key || "more"}`}>
+                    {sectionLinks && section.path ? (
+                      <Link to={section.path} className="shop-section-link">
+                        {section.title}
+                      </Link>
+                    ) : (
+                      section.title
+                    )}
+                  </h2>
+                  {section.key &&
+                    (sectionLinks && section.path ? (
+                      <Link to={section.path} className="shop-section-all">
+                        See all {section.items.length}
+                      </Link>
+                    ) : (
+                      section.items.length > 4 && (
+                        <button
+                          type="button"
+                          className="shop-section-all"
+                          onClick={() => showCategory(section.key)}
+                        >
+                          See all {section.items.length}
+                        </button>
+                      )
+                    ))}
                 </div>
                 <div className="shop-grid">
                   {section.items.slice(0, SECTION_SIZE).map((product, index) => (

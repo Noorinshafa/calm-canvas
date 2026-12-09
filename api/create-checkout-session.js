@@ -6,6 +6,8 @@ import {
 import { priceAndValidateCart } from "./_lib/printify-shared.js";
 import { quoteShipping } from "./_lib/shipping.js";
 import { sealOrderState } from "./_lib/order-cookie.js";
+import { countryCodeFor } from "../src/config/countries.js";
+import { checkRegionAndPostal } from "../src/config/addressFormats.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -67,7 +69,7 @@ export default async function handler(req, res) {
       ["phone", "Phone number"],
       ["email", "Email address"],
       ["city", "City"],
-      ["address", "Complete address"],
+      ["address", "Street address"],
     ];
 
     for (const [field, label] of requiredShippingFields) {
@@ -78,6 +80,31 @@ export default async function handler(req, res) {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(shipping.email).trim())) {
       return res.status(400).json({ error: "Enter a valid email address." });
+    }
+
+    // State/province and postal code, checked with the same rules as the
+    // checkout page (src/config/addressFormats.js): required where the
+    // country uses them, and in the right format. The tidied values are what
+    // is saved with the order and sent to Printify. A country we don't ship
+    // to is refused further down by the shipping quote, as before.
+    let shippingRegion = "";
+    let shippingPostalCode = String(shipping.postalCode || "").trim();
+    const countryCode = countryCodeFor(shipping.country);
+
+    if (countryCode) {
+      const address = checkRegionAndPostal(
+        countryCode,
+        shipping.state,
+        shipping.postalCode
+      );
+      const addressProblem = address.errors.region || address.errors.postalCode;
+
+      if (addressProblem) {
+        return res.status(400).json({ error: addressProblem });
+      }
+
+      shippingRegion = address.region;
+      shippingPostalCode = address.postalCode;
     }
 
     // SECURITY: the amount charged is never taken from the browser. Every
@@ -165,10 +192,11 @@ export default async function handler(req, res) {
         phone: shipping.phone || "",
         email: shipping.email || "",
         country: shipping.country || "Pakistan",
+        state: shippingRegion,
         city: shipping.city || "",
-        postalCode: shipping.postalCode || "",
+        postalCode: shippingPostalCode,
         address: shipping.address || "",
-        notes: shipping.notes || "",
+        address2: String(shipping.address2 || "").trim(),
       },
     });
 
@@ -292,10 +320,11 @@ export default async function handler(req, res) {
         phone: shipping.phone || "",
         email: shipping.email || "",
         country: shipping.country || "Pakistan",
+        state: shippingRegion,
         city: shipping.city || "",
-        postalCode: shipping.postalCode || "",
+        postalCode: shippingPostalCode,
         address: shipping.address || "",
-        notes: shipping.notes || "",
+        address2: String(shipping.address2 || "").trim(),
       },
     };
 

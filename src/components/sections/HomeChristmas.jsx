@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import useProducts from "../../hooks/useProducts";
 import useHomePhoto from "../../hooks/useHomePhoto";
+import useSaleBadge from "../../hooks/useSaleBadge";
 import OptimizedImage from "../ui/OptimizedImage";
 import { ProductGridSkeleton } from "../ui/Skeletons";
 import { CHRISTMAS_PAGE, resolvePicks } from "../../content/christmas.js";
@@ -10,9 +11,12 @@ import { HomeProductCard } from "./HomePicks";
 
 // Christmas banner (replaces the brand banner from 1 November to 26 December):
 // a large photo of a real model in one of the shop's Christmas sweatshirts
-// beside a forest green panel, followed by the Christmas picks.
+// beside a forest green panel, followed by the Christmas picks. While the
+// Christmas sale runs, a "Christmas Special Offers" badge above the heading
+// links to the sale page, with the same real "up to N% off" as the hero.
 function HomeChristmas() {
   const { products, loading, error } = useProducts();
+  const offer = useSaleBadge();
   const photo = useHomePhoto(CHRISTMAS_LOOK, "sweatshirts");
   const picks = useMemo(
     () => resolvePicks(products, { homeOnly: true }).map(({ product }) => product),
@@ -38,6 +42,12 @@ function HomeChristmas() {
         </Link>
 
         <div className="home-band-text">
+          {offer && (
+            <Link to="/sale" className="band-offer">
+              Christmas Special Offers
+              {offer.maxPercent > 0 && <span>– up to {offer.maxPercent}% off</span>}
+            </Link>
+          )}
           <h2 id="xmas-banner-title">Gifts they&apos;ll love this Christmas</h2>
           <p>
             Cozy hoodies, festive mugs and little extras, each one printed

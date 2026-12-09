@@ -391,9 +391,13 @@
     position:static;
 }
 
+/* One field per line: each field already has an 18px top margin, so the
+   row gap is removed to keep the space between all fields the same. */
 .input-row{
 
     grid-template-columns:1fr;
+
+    gap:0;
 }
 
 .checkout-title h1{
@@ -409,4 +413,4 @@
     font-size:2.5rem;
 
     color:#111111;
-}
+}

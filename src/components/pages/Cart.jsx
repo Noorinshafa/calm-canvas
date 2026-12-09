@@ -144,7 +144,7 @@ function Cart() {
             </h3>
 
             <p className="cart-shipping-note">
-              Free US shipping on T-shirts, tote bags and phone cases. For other
+              Free US shipping on T-shirts. For other
               countries, shipping is worked out at checkout, so you see the
               exact price before you pay.
             </p>

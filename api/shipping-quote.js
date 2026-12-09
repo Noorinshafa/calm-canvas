@@ -15,7 +15,7 @@ import {
 function freeShippingNote(freeShipping) {
   if (freeShipping === "all") return "Free US shipping";
   if (freeShipping === "partial") {
-    return "For the hoodies, sweatshirts and mugs only. T-shirts, bags and phone cases ship free in the US";
+    return "For the items other than T-shirts. T-shirts ship free in the US";
   }
   return "";
 }

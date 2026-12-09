@@ -40,6 +40,7 @@ function CollectionPage() {
       loading={loading}
       error={error}
       emptyNote="New designs are on the way. Please check back soon."
+      sectionLinks
     >
       <nav className="collection-links" aria-label="Collections">
         <h2>Shop by collection</h2>

@@ -3,11 +3,19 @@ import { useCart } from "../../context/CartContext";
 import useSEO from "../../hooks/useSEO";
 import OptimizedImage from "../ui/OptimizedImage";
 import { trackBeginCheckout } from "../../utils/analytics";
-import { COUNTRIES } from "../../config/countries.js";
+import { COUNTRIES, countryCodeFor } from "../../config/countries.js";
+import { addressFieldsFor, checkRegionAndPostal } from "../../config/addressFormats.js";
 import useShippingQuote from "../../hooks/useShippingQuote";
 import { getSavedCountry } from "../../utils/shippingCountry";
 import "../../styles/checkout.css";
 import "../../styles/shipping.css";
+
+// "ZIP code" -> "ZIP Code", "county" + optional -> "County (Optional)", to
+// match the other field names on this form.
+function fieldName(label, required) {
+  const name = label.replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return required ? name : `${name} (Optional)`;
+}
 
 function Checkout() {
   useSEO({ title: "Checkout", path: "/checkout", noindex: true });
@@ -21,9 +29,10 @@ function Checkout() {
     email: "",
     country: getSavedCountry(),
     city: "",
+    state: "",
     postalCode: "",
     address: "",
-    notes: "",
+    address2: "",
     agree: false,
   });
 
@@ -60,11 +69,22 @@ function Checkout() {
   const shippingCost = chosenShipping ? chosenShipping.cents / 100 : null;
   const orderTotal = total + (shippingCost || 0);
 
+  // What the address asks for in the chosen country: a State (US), Province
+  // (Canada, Italy, Spain) or County (Ireland), and what the postal code is
+  // called ("ZIP code", "Postcode", "Eircode"...). See
+  // src/config/addressFormats.js; the server checks the same rules.
+  const countryCode = countryCodeFor(formData.country);
+  const addressFields = addressFieldsFor(countryCode);
+  const regionField = addressFields.region;
+  const postalField = addressFields.postal;
+
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
     setFormData({
       ...formData,
       [name]: type === "checkbox" ? checked : value,
+      // A state from one country is never valid in another.
+      ...(name === "country" ? { state: "" } : {}),
     });
   }
 
@@ -92,8 +112,15 @@ function Checkout() {
     if (!formData.city.trim())
       newErrors.city = "City is required.";
 
+    let address = null;
+    if (countryCode) {
+      address = checkRegionAndPostal(countryCode, formData.state, formData.postalCode);
+      if (address.errors.region) newErrors.state = address.errors.region;
+      if (address.errors.postalCode) newErrors.postalCode = address.errors.postalCode;
+    }
+
     if (!formData.address.trim())
-      newErrors.address = "Complete address is required.";
+      newErrors.address = "Street address is required.";
 
     if (!chosenShipping) {
       newErrors.shipping =
@@ -107,13 +134,23 @@ function Checkout() {
 
     setErrors(newErrors);
 
-    return Object.keys(newErrors).length === 0;
+    if (Object.keys(newErrors).length > 0) return null;
+
+    // The tidied state and postal code (e.g. "sw1a1aa" -> "SW1A 1AA").
+    return {
+      ...formData,
+      state: address ? address.region : "",
+      postalCode: address ? address.postalCode : formData.postalCode.trim(),
+    };
   }
 
   async function placeOrder(e) {
     e.preventDefault();
 
-    if (!validateForm()) return;
+    const shipping = validateForm();
+    if (!shipping) return;
+
+    setFormData(shipping);
 
     setOrderError("");
     setSubmitting(true);
@@ -135,7 +172,7 @@ function Checkout() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cart,
-          shipping: formData,
+          shipping,
           shippingOption: chosenShipping.key,
           expectedShippingCents: chosenShipping.cents,
         }),
@@ -156,7 +193,7 @@ function Checkout() {
       // Send the customer to Safepay's secure hosted payment page.
       // The cart is cleared only after payment is confirmed
       // (see OrderSuccess.jsx), so nothing is lost if they cancel.
-      window.location.href = result.url;
+      window.location.assign(result.url);
     } catch (error) {
       setOrderError(error.message);
       setSubmitting(false);
@@ -292,45 +329,84 @@ function Checkout() {
           </div>
           <small id="city-error">{errors.city}</small>
 
-          <label htmlFor="postalCode" className="sr-only">
-            Postal Code (optional)
+          <div className={regionField ? "input-row" : undefined}>
+            {regionField && (
+              <div>
+                <label htmlFor="state" className="sr-only">
+                  {fieldName(regionField.label, regionField.required)}
+                </label>
+                <select
+                  id="state"
+                  name="state"
+                  value={formData.state}
+                  onChange={handleChange}
+                  autoComplete="address-level1"
+                  required={regionField.required}
+                  aria-invalid={!!errors.state}
+                  aria-describedby="state-error"
+                >
+                  <option value="" disabled={regionField.required}>
+                    {fieldName(regionField.label, regionField.required)}
+                  </option>
+                  {regionField.options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+                <small id="state-error">{errors.state}</small>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="postalCode" className="sr-only">
+                {fieldName(postalField.label, postalField.required)}
+              </label>
+              <input
+                id="postalCode"
+                name="postalCode"
+                placeholder={fieldName(postalField.label, postalField.required)}
+                value={formData.postalCode}
+                onChange={handleChange}
+                autoComplete="postal-code"
+                autoCapitalize="characters"
+                required={postalField.required}
+                aria-invalid={!!errors.postalCode}
+                aria-describedby="postalCode-error"
+              />
+              <small id="postalCode-error">{errors.postalCode}</small>
+            </div>
+          </div>
+
+          {/* Two address lines, as on Shopify and most shop checkouts: the
+              street and house number, then an optional apartment, suite or
+              floor. Both go to Printify as the parcel's address lines. */}
+          <label htmlFor="address" className="sr-only">
+            Street Address
           </label>
           <input
-            id="postalCode"
-            name="postalCode"
-            placeholder="Postal Code (Optional)"
-            value={formData.postalCode}
-            onChange={handleChange}
-            autoComplete="postal-code"
-          />
-
-          <label htmlFor="address" className="sr-only">
-            Complete Address
-          </label>
-          <textarea
             id="address"
-            rows="5"
             name="address"
-            placeholder="Complete Address"
+            placeholder="Street Address"
             value={formData.address}
             onChange={handleChange}
-            autoComplete="street-address"
+            autoComplete="address-line1"
             required
             aria-invalid={!!errors.address}
             aria-describedby="address-error"
           />
           <small id="address-error">{errors.address}</small>
 
-          <label htmlFor="notes" className="sr-only">
-            Order Notes (optional)
+          <label htmlFor="address2" className="sr-only">
+            Apartment, Suite, etc. (Optional)
           </label>
-          <textarea
-            id="notes"
-            rows="3"
-            name="notes"
-            placeholder="Order Notes (Optional)"
-            value={formData.notes}
+          <input
+            id="address2"
+            name="address2"
+            placeholder="Apartment, Suite, etc. (Optional)"
+            value={formData.address2}
             onChange={handleChange}
+            autoComplete="address-line2"
           />
 
           <h2>Delivery</h2>
@@ -440,7 +516,10 @@ function Checkout() {
           <h2>Order Summary</h2>
 
           {cart.map((item) => (
-            <div className="summary-item" key={item.id}>
+            <div
+              className="summary-item"
+              key={`${item.id}-${item.selectedVariant?.id ?? ""}`}
+            >
               <OptimizedImage src={item.image} alt={item.title} widths={[256]} />
               <div>
                 <h4>{item.title}</h4>

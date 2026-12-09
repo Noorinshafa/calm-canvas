@@ -56,7 +56,7 @@
     object-fit:cover;
     mix-blend-mode:multiply;
     opacity:0;
-    transition:opacity .45s var(--ease);
+    transition:opacity .3s var(--ease);
 }
 
 .pcard-media .pcard-img--back{
@@ -66,7 +66,7 @@
 /* Both photos are blended into the grey, so the front photo must fade out
    while the hover photo fades in, or the two would show through each other. */
 .pcard-media .pcard-img{
-    transition:opacity .45s var(--ease);
+    transition:opacity .3s var(--ease);
 }
 
 .pcard-link:hover .has-model .pcard-img:not(.pcard-img--model),

@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import useProducts from "../../hooks/useProducts";
-import { findCollectionForProduct } from "../../utils/seoShared.js";
-import { saleActive, saleSummary } from "../../content/sale.js";
+import useSaleBadge from "../../hooks/useSaleBadge";
 import "../../styles/hero.css";
 
 // Banner 1: real models (photos from the shop's Canva library) cut out of
@@ -40,22 +38,6 @@ function prefersReducedMotion() {
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
   );
-}
-
-const collectionKeyOf = (product) => findCollectionForProduct(product)?.key;
-
-// "Christmas Sale – up to N% off" above the first banner's heading, while the
-// sale runs. N is the biggest real saving among the products' sale tags
-// (src/content/sale.js), so it always matches what the cards show; until the
-// products have loaded, only "Christmas Sale" is shown.
-function useSaleBadge(festive) {
-  const { products } = useProducts();
-  return useMemo(() => {
-    if (!festive || !saleActive()) return null;
-    const { items, maxPercent } = saleSummary(products, collectionKeyOf);
-    if (products.length > 0 && items.length === 0) return null;
-    return { maxPercent };
-  }, [festive, products]);
 }
 
 // The text block of a banner. The first banner's heading is the page's main

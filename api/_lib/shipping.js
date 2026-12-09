@@ -13,14 +13,16 @@
 //           not a number when Printify can't offer it for this cart.
 //
 // FREE US SHIPPING (owner's offer, 4 Dec 2026, FREE_SHIPPING in
-// src/config/shipping.js): for US addresses the customer pays no shipping,
-// except for mugs, sweatshirts and hoodies (FREE_SHIPPING.excludeCollections). If the
-// cart has those and other items, the customer pays only what Printify
-// charges to ship those items on their own. Printify still
-// bills the shop its normal shipping for the whole order; each option keeps
-// that amount as `printifyCents` (used only to check the order afterwards).
-// Whether an item is left out (a mug or a sweatshirt) is decided here from Printify's own product data
-// (its blueprint), never from anything the browser sends.
+// src/config/shipping.js): for US addresses the customer pays no shipping on
+// T-shirts. Every other collection is listed in FREE_SHIPPING.excludeCollections
+// (mugs, sweatshirts, hoodies, tote bags, phone cases) and pays its usual
+// shipping. If the cart mixes T-shirts with those items, the customer pays only
+// what Printify charges to ship those items on their own (never more than
+// Printify's rate for the whole order). Printify still bills the shop its
+// normal shipping for the whole order; each option keeps that amount as
+// `printifyCents` (used only to check the order afterwards). Whether an item is
+// left out is decided here from Printify's own product data (its blueprint),
+// never from anything the browser sends.
 import { countryCodeFor } from "../../src/config/countries.js";
 import { FREE_SHIPPING, SHIPPING_METHODS } from "../../src/config/shipping.js";
 import { COLLECTIONS } from "../../src/config/site.js";
@@ -118,7 +120,20 @@ export async function quoteShipping({ lines, country }) {
       );
       freeShipping = "all";
     } else if (paidLines.length < lineItems.length) {
-      customerRates = await printifyRates(paidLines, countryCode);
+      const paidRates = await printifyRates(paidLines, countryCode);
+      // Never more than Printify charges for the whole order: Printify
+      // charges less for each extra item, so the charged items on their own
+      // can cost more than the full mixed order.
+      customerRates = Object.fromEntries(
+        SHIPPING_METHODS.map((method) => {
+          const paid = paidRates?.[method.key];
+          const full = fullRates?.[method.key];
+          return [
+            method.key,
+            Number.isInteger(paid) && Number.isInteger(full) ? Math.min(paid, full) : paid,
+          ];
+        })
+      );
       freeShipping = "partial";
     }
   }

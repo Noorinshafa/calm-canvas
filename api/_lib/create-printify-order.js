@@ -41,10 +41,16 @@ export async function createPrintifyOrder({
       email: shipping.email,
       phone: shipping.phone,
       country: countryCodeFor(shipping.country) || shipping.country,
-      region: shipping.city,
+      // The state/province chosen at checkout (e.g. "NY"). Countries without
+      // one, and orders started before the field existed, send the city as
+      // before.
+      region: shipping.state || shipping.city,
       city: shipping.city,
       address1: shipping.address,
-      address2: shipping.notes || "",
+      // Apartment, suite, etc. Orders started before that field existed
+      // carried the old "Order Notes" box here instead, so they still do.
+      address2:
+        shipping.address2 !== undefined ? shipping.address2 : shipping.notes || "",
       zip: shipping.postalCode || "00000",
     },
   };
