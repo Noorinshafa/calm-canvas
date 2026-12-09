@@ -56,10 +56,9 @@ function whenPageIdle(callback) {
 // the hover photo is added (hidden) after the page has loaded, and the browser
 // downloads it at low priority as the card comes near the screen (lazy
 // loading). Pointing at a card before then starts it straight away. Phones
-// and tablets without a mouse never download it. The hover photo is Printify's
-// own file (about 50 KB), not a resized copy from Vercel's image service: the
-// plan's monthly allowance of new resized copies is kept for the photos
-// visitors see first and the main photos Google reads (src/utils/imageUrl.js).
+// and tablets without a mouse never download it. Like the main photo, it is a
+// small resized copy from Vercel's image service (about 5-15 KB instead of
+// Printify's 50 KB original), cached close to the visitor.
 //
 // There are no type, "bestseller" or rating labels on the photo. A
 // "% OFF" tag appears only for real price reductions, and low-priced
@@ -135,14 +134,14 @@ function ProductCard({
             />
           )}
           {wantModel && (
-            <img
+            <OptimizedImage
               className={`pcard-img pcard-img--model${hoverIsBack ? " pcard-img--back" : ""}`}
               src={hoverImage}
               alt=""
+              widths={widths}
+              sizes={sizes}
               width="600"
               height="600"
-              loading="lazy"
-              decoding="async"
               fetchPriority="low"
               onLoad={() => setModelReady(true)}
             />

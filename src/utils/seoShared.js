@@ -23,6 +23,7 @@ import {
 } from "../config/site.js";
 import { isInCategory } from "./matchesCategory.js";
 import { crawlableImageUrl } from "./imageUrl.js";
+import { priceTag, SALE_END_DATE } from "../content/sale.js";
 
 // "Name | extra keywords" -> "Name" (same rule as api/_lib/product-slug.js).
 export function cleanProductName(title = "") {
@@ -313,6 +314,27 @@ export function productJsonLd(product, { inStock = true, plainDescription } = {}
   // photo is given as a resized copy from this site (see crawlableImageUrl).
   if (images.length) images[0] = crawlableImageUrl(images[0], SITE_URL);
 
+  // A real sale (the same rule as the "% OFF" tag on the page,
+  // src/content/sale.js): Google is also given the earlier price, so it can
+  // show it crossed out next to the current price. Google's format is a
+  // UnitPriceSpecification with priceType StrikethroughPrice; the current
+  // price stays the Offer's own price. It ends with the sale.
+  const price = Number(product.priceValue || 0);
+  const tag = priceTag(product.slug, price, collection?.key, { id: product.id });
+  const wasPrice = Number(tag?.wasPrice);
+  const strikethrough =
+    tag?.type === "sale" && Number.isFinite(wasPrice) && wasPrice > price
+      ? {
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            priceType: "https://schema.org/StrikethroughPrice",
+            price: wasPrice.toFixed(2),
+            priceCurrency: CURRENCY,
+            validThrough: SALE_END_DATE,
+          },
+        }
+      : {};
+
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -329,7 +351,8 @@ export function productJsonLd(product, { inStock = true, plainDescription } = {}
       "@type": "Offer",
       url,
       priceCurrency: CURRENCY,
-      price: Number(product.priceValue || 0).toFixed(2),
+      price: price.toFixed(2),
+      ...strikethrough,
       priceValidUntil: priceValidUntil(),
       itemCondition: "https://schema.org/NewCondition",
       availability: inStock

@@ -40,7 +40,11 @@
 export const WAS_PRICE = 60;
 
 // Last day of the sale (inclusive, the visitor's own time zone).
-const SALE_ENDS = new Date(2026, 11, 26, 23, 59, 59); // 26 December 2026
+// Last day of the Christmas sale. Also given to Google with the crossed-out
+// prices (src/utils/seoShared.js), so they stop showing after this day even
+// if the site is not rebuilt.
+export const SALE_END_DATE = "2026-12-26";
+const SALE_ENDS = new Date(`${SALE_END_DATE}T23:59:59`); // 26 December 2026, local time
 
 // The sweatshirts the owner confirmed were listed at $60. The listing
 // 68a8925e689ce577fb0a0c85 was confirmed as "Fall Leaves and Mushrooms"; its
