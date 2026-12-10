@@ -1224,6 +1224,27 @@ async function prerender() {
   await writeFile(path.join(DIST, "sitemap.xml"), sitemapIndex);
   log("refreshed sitemap.xml");
 
+  // The four sitemaps themselves, written as ready-made files. Vercel serves
+  // a ready-made file before it looks at vercel.json, so crawlers get these
+  // instantly instead of waiting for api/sitemap.js, which reads the products
+  // live from Printify (about 12 seconds when nothing is cached, and the cache
+  // is emptied at every deploy). The XML comes from the same code the
+  // function uses (api/_lib/sitemap-xml.js). Without the product list, the
+  // product and collection sitemaps are left to the function, as before. A
+  // product published after this deploy still gets its own page (see
+  // api/product-page.js) and is listed here at the next deploy.
+  try {
+    const { buildSitemapXml } = await load("api/_lib/sitemap-xml.js");
+    const kinds = haveProducts ? ["pages", "blog", "collections", "products"] : ["pages", "blog"];
+
+    for (const kind of kinds) {
+      await writeFile(path.join(DIST, `sitemap-${kind}.xml`), buildSitemapXml(kind, products));
+    }
+    log(`wrote ${kinds.map((kind) => `sitemap-${kind}.xml`).join(", ")}`);
+  } catch (error) {
+    console.warn("[postbuild] could not write the sitemaps (the live function still serves them):", briefError(error));
+  }
+
   if (process.env.VERCEL_ENV === "production" && INDEXNOW_KEY) {
     const urls = pages
       .filter((page) => !page.noindexPage && !page.noindex && !page.legacy)
