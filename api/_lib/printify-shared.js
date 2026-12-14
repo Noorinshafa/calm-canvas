@@ -135,6 +135,26 @@ function mainPhotoColor(product) {
   }
 }
 
+// The variant in the product's main colour. Printify marks the variant the
+// owner chose as the default (`is_default`); if that one can't be sold right
+// now, the first sellable variant shown in the product's first photo (the
+// photo Printify puts first is the default colour's), and failing that the
+// first sellable variant. Before 14 Dec 2026 the cards simply used the first
+// sellable variant, which is the first colour in Printify's list (often
+// white), not the colour the owner chose.
+function mainVariant(product, images = product.images || []) {
+  const variants = availableVariants(product);
+  const chosen = variants.find((variant) => variant.is_default === true);
+  if (chosen) return chosen;
+
+  const firstPhotoIds = images[0]?.variant_ids;
+  const inFirstPhoto = Array.isArray(firstPhotoIds)
+    ? variants.find((variant) => firstPhotoIds.includes(variant.id))
+    : null;
+
+  return inFirstPhoto || variants[0] || null;
+}
+
 // Printify's generated product photos ("mockups") say which camera made them
 // in the address, e.g. ...jpg?camera_label=front or ?camera_label=person-1.
 // Photos the shop uploaded itself have no label (returns "").
@@ -155,22 +175,29 @@ function cameraLabel(src) {
 //               sweatshirt), shown when the card is hovered.
 //   modelImage  a photo of a real model wearing or carrying the product
 //               ("person" photos), shown on hover when there is no back photo.
-// Both show the colour a shopper first sees on the product page (its first
-// available variant). null when the product has no such photo (for example
-// products that only have photos uploaded by the shop): the card then uses
-// the product's main photo, exactly as before.
+// All three show the product's main colour: the one the owner chose as the
+// default in Printify, which is also the colour of the product's first photo
+// and the colour the product page opens on. null when the product has no such
+// photo (for example products that only have photos uploaded by the shop):
+// the card then uses the product's main photo, exactly as before.
 function cardPhotos(product) {
   try {
     const images = (product.images || []).filter(
       (image) => typeof image?.src === "string" && image.src
     );
-    const firstVariantId = availableVariants(product)[0]?.id;
-    const showsFirstVariant = (image) =>
-      Array.isArray(image.variant_ids) && image.variant_ids.includes(firstVariantId);
+    const mainVariantId = mainVariant(product, images)?.id;
+    const showsMainVariant = (image) =>
+      Array.isArray(image.variant_ids) && image.variant_ids.includes(mainVariantId);
 
+    // Only photos of the main colour. If Printify made no such photo (for
+    // example no plain "front" photo in that colour), the card uses the
+    // product's main photo instead, which is always in the main colour,
+    // rather than a photo of another colour. Only when the main colour can't
+    // be worked out at all is any photo with the right camera used.
     const find = (matches) =>
-      images.find((image) => matches(cameraLabel(image.src)) && showsFirstVariant(image)) ||
-      images.find((image) => matches(cameraLabel(image.src)));
+      mainVariantId === undefined
+        ? images.find((image) => matches(cameraLabel(image.src)))
+        : images.find((image) => matches(cameraLabel(image.src)) && showsMainVariant(image));
 
     const front = find((label) => label === "front");
     const back = find((label) => label === "back");
