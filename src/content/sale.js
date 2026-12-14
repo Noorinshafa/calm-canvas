@@ -124,6 +124,10 @@ export const PRICE_DROPS = new Map([
   ["6a809fb7854b11d74d08c809", 85], // Black Spider Web Pattern Hoodie
   ["6a809c90d65de173b8099548", 85], // Falling Autumn Leaves Hoodie
   ["6a809aa9d9cfa70ce30ac4fa", 85], // Autumn Watercolor Gradient Hoodie
+  // Published 14 Dec 2026 and listed on this site at $60.82; the owner then
+  // lowered it to $47.82 the same day (checked live: 60.82 in the catalog,
+  // 47.82 from Printify).
+  ["6b2020f37bb9d3cf9900a991", 60.82], // Love Heart and Ribbon Design Hoodie
   // Sweatshirts (prices lowered on 8 Dec 2026; their short-lived higher
   // prices of 4 Dec are NOT used as the previous price). Left out: the 8
   // Christmas sweatshirts (they have the $60 sale above), the ones whose
@@ -225,6 +229,18 @@ const SPECIAL_IDS = new Set([
   "6ade114f9760402ba10b2058", // Christmas Gnome Trio Hoodie
 ]);
 
+// New products that show the words "Special Christmas Offer" (owner's choice,
+// 14 Dec 2026). They are new, so they have no earlier price: like "Special
+// Price", this tag claims no saving, shows no crossed-out price and no
+// percentage, and is not sent to Google as a sale price. It ends with the sale.
+const CHRISTMAS_OFFER_IDS = new Set([
+  "6b20184855e78fc262078093", // Colorful Floral Pattern Tote Bag
+  "6b2017739c31bec6f5044d50", // Colorful Bow and Country Blessings Zippered Canvas Tote
+  "6b20166694e22dd21806301f", // Pink Floral Pattern Tote Bag
+  "6b20148abbeaf79c7f06899b", // Watercolor Floral Garden Tote Bag
+  "6b2013b294e22dd218062be6", // Vintage Floral Bouquet Zippered Canvas Tote
+]);
+
 // { wasPrice, percent } for a product on sale at `price` (a number, in
 // dollars), or null when it is not on sale, the sale is over, or the price is
 // not below the previous price (e.g. a larger size that costs more).
@@ -246,6 +262,8 @@ export function saleInfo(id, price, now = new Date()) {
 //   { type: "sale", label: "Special Christmas Offer", wasPrice: 85, percent: 10 }
 //                                                     real saving of 10% or less
 //   { type: "special", label: "Special Price" }       low-priced sweatshirt
+//   { type: "special", label: "Special Christmas Offer" }
+//                                                     new product, no price claim
 //   null                                              no tag
 // `collectionKey` is the product's collection ("sweatshirts", "mugs", ...);
 // `id` is its Printify product id (for PRICE_DROPS).
@@ -273,6 +291,9 @@ export function priceTag(slug, price, collectionKey, { id = "", now = new Date()
   const value = Number(price);
   if (id && SPECIAL_IDS.has(String(id)) && now <= SALE_ENDS) {
     return { type: "special", label: "Special Price" };
+  }
+  if (id && CHRISTMAS_OFFER_IDS.has(String(id)) && now <= SALE_ENDS) {
+    return { type: "special", label: SMALL_SAVING_LABEL };
   }
   if (
     collectionKey === SPECIAL_COLLECTION &&
