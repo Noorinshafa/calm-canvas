@@ -128,6 +128,14 @@ export const PRICE_DROPS = new Map([
   // lowered it to $47.82 the same day (checked live: 60.82 in the catalog,
   // 47.82 from Printify).
   ["6b2020f37bb9d3cf9900a991", 60.82], // Love Heart and Ribbon Design Hoodie
+  // Published 15 Dec 2026 and shown on their live product pages at these
+  // prices; the owner lowered them the same afternoon (checked live, 15 Dec).
+  ["6b21576a6fd166f1f801cc7a", 65], // Butterfly Floral Trail Full Zip Hoodie
+  ["6b2155557c9928e2230f4e3b", 68.05], // Gorgeous Script Dark-Haired Woman Heart Details Hoodie
+  ["6b215354ecd9f9b9720931a2", 65], // Full Zip Sunflower Be Kind Hoodie
+  ["6b215023d1ae93d093095e05", 56.58], // Game Day Football Graphic Hoodie
+  ["6b214972afc5677c1c00c921", 68.05], // Samurai Warrior Hoodie, Japanese Character Artwork
+  ["6b214788ca13597a690214e0", 68.05], // Love Script Heart Hoodie
   // Sweatshirts (prices lowered on 8 Dec 2026; their short-lived higher
   // prices of 4 Dec are NOT used as the previous price). Left out: the 8
   // Christmas sweatshirts (they have the $60 sale above), the ones whose
@@ -152,6 +160,7 @@ export const PRICE_DROPS = new Map([
   ["6a848d6c54baac2309065208", 50.07], // Don't Stop, Stay Proud Sweatshirt
   ["6a67d7b17c9666b6bb0ec923", 45.99], // Black Spider Graphic Sweatshirt
   ["6a8394918a57c4820d0af637", 50.13], // Believe Typography Sweatshirt
+  ["6b214a1769fc437c3b0ef7ac", 60.23], // Dark theme Memory Graphic Sweatshirt (new 15 Dec, lowered same day)
   // Tote bags (prices lowered again on 9 Dec 2026). As for hoodies, each
   // previous price is the LOWEST price seen since 30 Nov (30 Nov, 4 Dec and
   // 8-9 Dec checks). Totes now at or above that price get no tag: Plaid Bow,

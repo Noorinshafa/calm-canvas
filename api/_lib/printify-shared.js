@@ -213,6 +213,59 @@ function cardPhotos(product) {
   }
 }
 
+// When the owner changes a design in Printify, Printify makes new photos but
+// keeps their addresses. Vercel's image service caches each resized copy by
+// its address (for weeks, and across deployments), so the website kept
+// showing the OLD design (seen on 15 Dec 2026 with the Memory Graphic
+// Sweatshirt). Adding the product's last-change time to each photo address
+// ("&v=...") gives changed products new addresses, so fresh copies are made.
+//
+// Only products changed on or after IMAGE_VERSION_FROM get the extra part:
+// every other product keeps exactly the address it has today, so its photos
+// already in the cache are reused and nothing has to be resized again.
+// Printify ignores the extra part. Photos not on Printify's mockup server
+// (for example photos the shop uploaded itself) are left unchanged.
+const IMAGE_VERSION_FROM = Date.parse("2026-12-15T00:00:00Z");
+
+function imageVersion(updatedAt) {
+  if (typeof updatedAt !== "string" || !updatedAt) return null;
+  // Printify writes "2026-12-15 14:20:10+00:00" (a space, not a "T").
+  const time = Date.parse(updatedAt.trim().replace(" ", "T"));
+  if (!Number.isFinite(time) || time < IMAGE_VERSION_FROM) return null;
+  return String(Math.floor(time / 1000));
+}
+
+function versionedSrc(src, version) {
+  try {
+    const url = new URL(src);
+    if (
+      url.protocol !== "https:" ||
+      url.hostname !== "images-api.printify.com" ||
+      !url.pathname.startsWith("/mockup/")
+    ) {
+      return src;
+    }
+    url.searchParams.set("v", version);
+    return url.toString();
+  } catch {
+    return src;
+  }
+}
+
+function withImageVersion(product) {
+  const version = imageVersion(product?.updated_at);
+  if (!version || !Array.isArray(product.images)) return product;
+
+  return {
+    ...product,
+    images: product.images.map((image) =>
+      typeof image?.src === "string" && image.src
+        ? { ...image, src: versionedSrc(image.src, version) }
+        : image
+    ),
+  };
+}
+
 // Used for product LISTINGS (collections, homepage, search) -- these only
 // ever show a title, price and thumbnail, never variant details, so we
 // deliberately leave `variants` out. For 144 products, variants alone were
@@ -220,7 +273,8 @@ function cardPhotos(product) {
 // with over 41KB of that from one product's 181 variants) -- sending all of
 // that on every single page load, on every visit, was the main reason pages
 // were loading so slowly, especially on mobile.
-export function mapProductSummary(product, blueprintTitle = "") {
+export function mapProductSummary(rawProduct, blueprintTitle = "") {
+  const product = withImageVersion(rawProduct);
   const priceValue = computePrice(product);
   const { cardImage, backImage, modelImage } = cardPhotos(product);
 
@@ -281,8 +335,9 @@ export function mapProductCard(summary) {
 // Only enabled/available variants are included, so a customer can never
 // select -- and pay for -- a size/color Printify would reject once the
 // order actually reaches them.
-export function mapProductFull(product, blueprintTitle = "") {
-  const summary = mapProductSummary(product, blueprintTitle);
+export function mapProductFull(rawProduct, blueprintTitle = "") {
+  const product = withImageVersion(rawProduct);
+  const summary = mapProductSummary(rawProduct, blueprintTitle);
   delete summary.feedColor; // feed-only, not needed by the product page
   // Card-only photos: the product page shows the full photo list instead.
   delete summary.cardImage;
